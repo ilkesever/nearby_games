@@ -65,13 +65,13 @@ bundle exec fastlane update_all_metadata   # both platforms
 
 ## Known issues / workarounds
 
-- **`skip_app_version_update: true`** in `update_metadata` — workaround for a fastlane bug on new apps (< 2.232) where fetching review details crashes
 - **`precheck_include_in_app_purchases: false`** — prevents false-positive precheck failures when the app has no IAP
 - **`ignore_language_directory_validation: true`** — required when metadata locales don't exactly match App Store's expected set; safe to keep permanently
 - **`force: true`** in metadata/screenshot lanes — skips interactive confirmation prompt
-- **New app `update_metadata` crash on Ruby 2.6 / fastlane 2.230** — fastlane 2.232 fixes this but requires Ruby ≥ 2.7. On Ruby 2.6, patch two files in `vendor/bundle`:
+- **New app `update_metadata` crash on Ruby 2.6 / fastlane 2.230** — fastlane 2.232 fixes this but requires Ruby ≥ 2.7. On Ruby 2.6, patch two files in `vendor/bundle` (already applied to backgammon):
   1. `spaceship/lib/spaceship/connect_api/models/app_store_version.rb` — `fetch_app_store_review_detail`: add `rescue RuntimeError => e; return nil if e.message == "No data"; raise`
   2. `deliver/lib/deliver/upload_metadata.rb` — `review_attachment_file`: add `return if app_store_review_detail.nil?` after the fetch call
+  - **Do NOT add `skip_app_version_update: true`** — it prevents release notes from being uploaded to App Store Connect
 - **First `ios release` on a new Mac** — no Apple Distribution certificate exists; add `cert(api_key: api_key)` + `sigh(app_identifier: ..., api_key: api_key, force: true)` before `build_app` in the release lane to auto-provision it. These can be removed after the cert is in the keychain.
 - **App Store subtitle limit** — 30 characters max. Audit with `for f in fastlane/metadata/ios/*/subtitle.txt; do echo "${#$(cat $f)} $(cat $f)"; done`
 
