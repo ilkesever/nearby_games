@@ -140,6 +140,7 @@ class _CheckersGameScreenState extends State<CheckersGameScreen> {
                     interactive:
                         _session.isMyTurn && _session.isPlaying,
                     onMove: _onMove,
+                    flipped: !widget.isHost,
                   ),
                 ),
               ),

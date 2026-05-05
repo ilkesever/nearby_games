@@ -26,6 +26,14 @@ Upload metadata to both App Store and Google Play
 
 ## iOS
 
+### ios release
+
+```sh
+[bundle exec] fastlane ios release
+```
+
+Build and upload IPA to App Store Connect
+
 ### ios update_metadata
 
 ```sh

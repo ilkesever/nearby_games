@@ -73,6 +73,7 @@ bundle exec fastlane update_all_metadata   # both platforms
   2. `deliver/lib/deliver/upload_metadata.rb` — `review_attachment_file`: add `return if app_store_review_detail.nil?` after the fetch call
   - **Do NOT add `skip_app_version_update: true`** — it prevents release notes from being uploaded to App Store Connect
 - **First `ios release` on a new Mac** — no Apple Distribution certificate exists; add `cert(api_key: api_key)` + `sigh(app_identifier: ..., api_key: api_key, force: true)` before `build_app` in the release lane to auto-provision it. These can be removed after the cert is in the keychain.
+- **Automatic signing conflict with API key auth** — Flutter iOS projects default to `CODE_SIGN_STYLE = Automatic`, which requires a logged-in Xcode account. Since we use API key auth (not Apple ID), you must call `update_code_signing_settings(use_automatic_signing: false, ...)` after `sigh` and before `build_app` to switch to manual signing. See chess `Fastfile` for the working pattern.
 - **App Store subtitle limit** — 30 characters max. Audit with `for f in fastlane/metadata/ios/*/subtitle.txt; do echo "${#$(cat $f)} $(cat $f)"; done`
 
 ## API keys (never commit)

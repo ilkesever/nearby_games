@@ -12,18 +12,23 @@ import '../game/checkers_state.dart';
 //   row r: col = 2 * position_in_row + (r.isEven ? 1 : 0)
 // ---------------------------------------------------------------------------
 
-Offset _squareCenter(int sq, double cellSize) {
+Offset _squareCenter(int sq, double cellSize, {bool flipped = false}) {
   final idx = sq - 1;
   final row = idx ~/ 5;
   final pos = idx % 5;
   final col = 2 * pos + (row.isEven ? 1 : 0);
-  return Offset((col + 0.5) * cellSize, (row + 0.5) * cellSize);
+  final r = flipped ? 9 - row : row;
+  final c = flipped ? 9 - col : col;
+  return Offset((c + 0.5) * cellSize, (r + 0.5) * cellSize);
 }
 
 /// Returns the draughts square (1-50) at [localOffset], or null.
-int? _hitSquare(Offset localOffset, double cellSize) {
-  final col = (localOffset.dx / cellSize).floor();
-  final row = (localOffset.dy / cellSize).floor();
+int? _hitSquare(Offset localOffset, double cellSize, {bool flipped = false}) {
+  final effective = flipped
+      ? Offset(10 * cellSize - localOffset.dx, 10 * cellSize - localOffset.dy)
+      : localOffset;
+  final col = (effective.dx / cellSize).floor();
+  final row = (effective.dy / cellSize).floor();
   if (col < 0 || col >= 10 || row < 0 || row >= 10) return null;
   if ((row + col).isEven) return null; // light squares are unused
   final pos = col ~/ 2;
@@ -43,6 +48,7 @@ class CheckersBoardWidget extends StatefulWidget {
   final CheckersEngine engine;
   final bool interactive;
   final void Function(CheckersMove move) onMove;
+  final bool flipped;
 
   const CheckersBoardWidget({
     super.key,
@@ -50,6 +56,7 @@ class CheckersBoardWidget extends StatefulWidget {
     required this.engine,
     required this.interactive,
     required this.onMove,
+    this.flipped = false,
   });
 
   @override
@@ -87,7 +94,7 @@ class _CheckersBoardWidgetState extends State<CheckersBoardWidget> {
 
   void _onTap(Offset localOffset, double cellSize) {
     if (!widget.interactive) return;
-    final sq = _hitSquare(localOffset, cellSize);
+    final sq = _hitSquare(localOffset, cellSize, flipped: widget.flipped);
     if (sq == null) {
       setState(_reset);
       return;
@@ -181,6 +188,7 @@ class _CheckersBoardWidgetState extends State<CheckersBoardWidget> {
               validNextSquares: _validNextSquares,
               partialPath: _partialPath,
               mustCaptureSquares: mustCaptureSquares,
+              flipped: widget.flipped,
             ),
           ),
         );
@@ -201,6 +209,7 @@ class _BoardPainter extends CustomPainter {
   final Set<int> validNextSquares;
   final List<int> partialPath;
   final Set<int> mustCaptureSquares;
+  final bool flipped;
 
   static const Color _lightSquare = Color(0xFFF0D9B5);
   static const Color _darkSquare = Color(0xFF8B4513);
@@ -222,6 +231,7 @@ class _BoardPainter extends CustomPainter {
     required this.validNextSquares,
     required this.partialPath,
     required this.mustCaptureSquares,
+    required this.flipped,
   });
 
   @override
@@ -249,7 +259,7 @@ class _BoardPainter extends CustomPainter {
 
   void _drawHighlights(Canvas canvas) {
     if (selectedSquare == null) return;
-    final center = _squareCenter(selectedSquare!, cellSize);
+    final center = _squareCenter(selectedSquare!, cellSize, flipped: flipped);
     final paint = Paint()
       ..color = _selectedColor.withValues(alpha: 0.6)
       ..style = PaintingStyle.fill;
@@ -270,8 +280,8 @@ class _BoardPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     for (int i = 0; i < partialPath.length - 1; i++) {
       canvas.drawLine(
-        _squareCenter(partialPath[i], cellSize),
-        _squareCenter(partialPath[i + 1], cellSize),
+        _squareCenter(partialPath[i], cellSize, flipped: flipped),
+        _squareCenter(partialPath[i + 1], cellSize, flipped: flipped),
         linePaint,
       );
     }
@@ -282,7 +292,7 @@ class _BoardPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     for (int i = 1; i < partialPath.length - 1; i++) {
       canvas.drawCircle(
-          _squareCenter(partialPath[i], cellSize), cellSize * 0.12, nodePaint);
+          _squareCenter(partialPath[i], cellSize, flipped: flipped), cellSize * 0.12, nodePaint);
     }
   }
 
@@ -292,7 +302,7 @@ class _BoardPainter extends CustomPainter {
       final piece = state.draughts.getPiece(sq);
       if (piece == null) continue;
 
-      final center = _squareCenter(sq, cellSize);
+      final center = _squareCenter(sq, cellSize, flipped: flipped);
       final isWhite = piece == 'w' || piece == 'W';
       final isKing = piece == 'W' || piece == 'B';
 
@@ -337,7 +347,7 @@ class _BoardPainter extends CustomPainter {
 
   void _drawDots(Canvas canvas) {
     for (final sq in validNextSquares) {
-      final center = _squareCenter(sq, cellSize);
+      final center = _squareCenter(sq, cellSize, flipped: flipped);
       canvas.drawCircle(
         center,
         cellSize * 0.18,
