@@ -1,0 +1,3 @@
+• Fixed a crash on startup on Android
+• New app icon
+• Store listing screenshots added

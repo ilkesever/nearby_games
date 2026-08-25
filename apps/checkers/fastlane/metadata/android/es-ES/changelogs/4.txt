@@ -1,0 +1,3 @@
+• Se corrigió un bloqueo al iniciar en Android
+• Nuevo icono de la aplicación
+• Se añadieron capturas de pantalla a la ficha de la tienda

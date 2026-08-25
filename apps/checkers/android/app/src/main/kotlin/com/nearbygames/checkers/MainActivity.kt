@@ -1,4 +1,4 @@
-package com.nearbygames.backgammon_app
+package com.nearbygames.checkers
 
 import io.flutter.embedding.android.FlutterActivity
 

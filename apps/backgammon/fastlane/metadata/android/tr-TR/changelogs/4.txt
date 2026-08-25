@@ -1,0 +1,3 @@
+• Android'de açılışta oluşan bir çökme giderildi
+• Yeni uygulama simgesi
+• Mağaza listeleme ekran görüntüleri eklendi

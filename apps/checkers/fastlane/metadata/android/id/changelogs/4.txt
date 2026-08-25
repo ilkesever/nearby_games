@@ -1,0 +1,3 @@
+• Memperbaiki crash saat memulai di Android
+• Ikon aplikasi baru
+• Tangkapan layar ditambahkan ke listingan toko

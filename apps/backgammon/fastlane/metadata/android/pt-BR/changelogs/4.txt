@@ -1,0 +1,3 @@
+• Corrigido um travamento ao iniciar no Android
+• Novo ícone do aplicativo
+• Capturas de tela adicionadas à ficha da loja
