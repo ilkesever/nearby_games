@@ -1,0 +1,3 @@
+• Animación de pulso para las fichas en la barra
+• Traducciones mejoradas en los 12 idiomas
+• Mejoras en la estabilidad de la conexión Bluetooth

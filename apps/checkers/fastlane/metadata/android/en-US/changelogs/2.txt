@@ -1,0 +1,2 @@
+• Mandatory capture moves are now highlighted
+• Bluetooth and interface improvements

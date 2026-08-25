@@ -1,0 +1,5 @@
+• Kombinierte Züge mit mehreren Würfeln
+• Automatisches Überspringen, wenn keine Züge möglich sind
+• Erkennung der Gewinnart: einfach, Gammon und Backgammon
+• Vollständig übersetzte Spieltexte
+• Bluetooth- und Oberflächenverbesserungen

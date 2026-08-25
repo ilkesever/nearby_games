@@ -1,0 +1,3 @@
+• Pulse animation for checkers on the bar
+• Improved translations across all 12 languages
+• Bluetooth connection stability improvements

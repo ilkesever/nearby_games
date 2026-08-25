@@ -1,0 +1,3 @@
+• Animasi denyut untuk bidak di bar
+• Terjemahan yang lebih baik di seluruh 12 bahasa
+• Peningkatan stabilitas koneksi Bluetooth

@@ -1,0 +1,2 @@
+• The board now flips correctly for the joining player
+• Improved translations across all 12 languages

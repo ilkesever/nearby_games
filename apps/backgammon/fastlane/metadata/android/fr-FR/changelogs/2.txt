@@ -1,0 +1,5 @@
+• Mouvements combinés à plusieurs dés
+• Passage automatique du tour en l'absence de coups
+• Détection du type de victoire : simple, gammon et backgammon
+• Textes du jeu entièrement traduits
+• Améliorations du Bluetooth et de l'interface

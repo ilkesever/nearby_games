@@ -1,0 +1,5 @@
+• Movimientos combinados con varios dados
+• Salto de turno automático cuando no hay movimientos
+• Detección del tipo de victoria: simple, gammon y backgammon
+• Textos del juego totalmente traducidos
+• Mejoras de Bluetooth y de la interfaz

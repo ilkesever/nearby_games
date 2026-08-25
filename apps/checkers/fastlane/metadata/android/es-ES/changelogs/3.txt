@@ -1,0 +1,2 @@
+• El tablero ahora se voltea correctamente para el jugador invitado
+• Traducciones mejoradas en los 12 idiomas

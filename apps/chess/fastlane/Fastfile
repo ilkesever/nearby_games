@@ -69,10 +69,11 @@ platform :android do
   desc "Upload localized Google Play Store metadata (title, descriptions, changelogs, etc.)"
   lane :update_metadata do
     supply(
+      track: "internal",              # match the release lane — do not touch production
       skip_upload_apk: true,          # Only update metadata, do not upload a new APK/AAB
       skip_upload_aab: true,
-      skip_upload_images: true,       # Set to false if you also want to manage screenshots
-      skip_upload_screenshots: true,
+      skip_upload_images: false,      # store listing icon lives in metadata/android/*/images/icon.png
+      skip_upload_screenshots: false, # phone screenshots live in metadata/android/*/images/phoneScreenshots/
       metadata_path: "./fastlane/metadata/android",
       json_key: "fastlane/google-play-key.json"
     )

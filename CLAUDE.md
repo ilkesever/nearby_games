@@ -15,19 +15,19 @@ what is already known.
 
 # Project Architecture
 
-Mono-repo with two apps and two shared packages:
+Mono-repo with three apps and two shared packages:
 
 ```
 apps/
-  chess/       — chess_app v1.1.0+2, bundle: com.nearbygames.chess
-  backgammon/  — backgammon_app v1.0.1+2, bundle: com.nearbygames.backgammon
-  checkers/    — checkers_app v1.0.0+1, bundle: com.nearbygames.checkers
+  chess/       — chess_app v1.1.1+3, bundle: com.nearbygames.chess
+  backgammon/  — backgammon_app v1.0.2+3, bundle: com.nearbygames.backgammon
+  checkers/    — checkers_app v1.0.0+3, bundle: com.nearbygames.checkers
 packages/
   nearby_ble/      — custom BLE plugin (iOS ↔ Android, no internet)
   game_framework/  — shared game abstractions (engine, session, player, state)
 ```
 
-Both apps: BLE-only multiplayer (no server, no internet), pass-and-play local mode, 12 languages (Arabic, Bengali, Chinese, English, French, German, Hindi, Indonesian, Portuguese, Russian, Spanish, Turkish), Fastlane for App Store + Google Play.
+All three apps: BLE-only multiplayer (no server, no internet), pass-and-play local mode, 12 languages (Arabic, Bengali, Chinese, English, French, German, Hindi, Indonesian, Portuguese, Russian, Spanish, Turkish), Fastlane for App Store + Google Play.
 
 When touching BLE or session lifecycle → `packages/`. When touching game rules, UI, or l10n → `apps/`.
 
@@ -75,6 +75,7 @@ bundle exec fastlane update_all_metadata   # both platforms
 - **First `ios release` on a new Mac** — no Apple Distribution certificate exists; add `cert(api_key: api_key)` + `sigh(app_identifier: ..., api_key: api_key, force: true)` before `build_app` in the release lane to auto-provision it. These can be removed after the cert is in the keychain.
 - **Automatic signing conflict with API key auth** — Flutter iOS projects default to `CODE_SIGN_STYLE = Automatic`, which requires a logged-in Xcode account. Since we use API key auth (not Apple ID), you must call `update_code_signing_settings(use_automatic_signing: false, ...)` after `sigh` and before `build_app` to switch to manual signing. See chess `Fastfile` for the working pattern.
 - **App Store subtitle limit** — 30 characters max. Audit with `for f in fastlane/metadata/ios/*/subtitle.txt; do echo "${#$(cat $f)} $(cat $f)"; done`
+- **Android release keystores** — chess has its own release keystore (`android/key.properties` + a `.jks` outside the repo). backgammon and checkers share one keystore/key alias (also outside the repo, `key.properties` per app pointing at the same `.jks`) rather than each having a separate one — intentional, not a leftover.
 
 ## API keys (never commit)
 

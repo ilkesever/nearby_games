@@ -1,1 +1,1 @@
-Schach mit nahegelegenen Spielern über Bluetooth spielen. Kein Internet erforderlich!
+Schach mit Spielern in der Nähe per Bluetooth spielen. Kein Internet nötig!

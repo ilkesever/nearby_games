@@ -1,0 +1,2 @@
+• Las capturas obligatorias ahora se resaltan
+• Mejoras de Bluetooth y de la interfaz

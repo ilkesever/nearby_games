@@ -1,0 +1,5 @@
+• Combined multi-die moves
+• Automatic turn skip when no moves are available
+• Win type detection: single, gammon, and backgammon
+• Fully translated in-game text
+• Bluetooth and interface improvements

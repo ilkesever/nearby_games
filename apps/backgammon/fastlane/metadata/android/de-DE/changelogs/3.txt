@@ -1,0 +1,3 @@
+• Pulsanimation für Steine auf der Bar
+• Verbesserte Übersetzungen in allen 12 Sprachen
+• Verbesserte Stabilität der Bluetooth-Verbindung

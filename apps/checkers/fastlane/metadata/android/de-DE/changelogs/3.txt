@@ -1,0 +1,2 @@
+• Das Brett wird für den beitretenden Spieler korrekt gedreht
+• Verbesserte Übersetzungen in allen 12 Sprachen

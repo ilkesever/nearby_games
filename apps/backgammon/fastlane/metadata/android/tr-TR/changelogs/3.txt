@@ -1,0 +1,3 @@
+• Bardaki pullar için nabız animasyonu
+• 12 dilin tamamında çeviriler iyileştirildi
+• Bluetooth bağlantı kararlılığı iyileştirmeleri

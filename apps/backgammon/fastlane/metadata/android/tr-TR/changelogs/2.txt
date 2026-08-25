@@ -1,0 +1,5 @@
+• Birleşik çoklu zar hamleleri
+• Hamle yoksa sıra otomatik olarak geçiliyor
+• Kazanma türü tespiti: tek, mars ve gammon
+• Oyun içi metinler tamamen çevrildi
+• Bluetooth ve arayüz iyileştirmeleri

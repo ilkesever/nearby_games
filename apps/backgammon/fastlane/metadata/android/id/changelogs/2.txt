@@ -1,0 +1,5 @@
+• Gerakan gabungan beberapa dadu
+• Lewati giliran otomatis saat tidak ada langkah
+• Deteksi jenis kemenangan: tunggal, gammon, dan backgammon
+• Teks dalam game diterjemahkan sepenuhnya
+• Peningkatan Bluetooth dan antarmuka
