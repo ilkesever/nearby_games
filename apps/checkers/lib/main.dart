@@ -77,19 +77,14 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _bleInitializing = true);
 
     try {
-      final completer = Completer<bool>();
       _bleAvailabilitySub =
           _bleService.onBleAvailabilityChanged.listen((available) {
-        if (!completer.isCompleted) completer.complete(available);
         if (mounted) setState(() => _bleAvailable = available);
       });
 
       await _bleService.initialize();
-
-      final available = await completer.future.timeout(
-        const Duration(seconds: 30),
-        onTimeout: () => _bleService.isAvailable(),
-      );
+      await _bleService.requestPermissions();
+      final available = await _bleService.isAvailable();
 
       if (mounted) {
         setState(() {

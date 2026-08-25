@@ -423,8 +423,17 @@ extension NearbyBlePlugin: CBCentralManagerDelegate {
         let id = peripheral.identifier.uuidString
         discoveredPeripherals[id] = peripheral
 
-        // Parse advertised name: "gameType|playerName"
-        let localName = advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? ""
+        // Parse advertised name: "gameType|playerName". iOS hosts encode this in the
+        // GAP local name (CoreBluetooth's peripheral role has no service-data API).
+        // Android hosts encode it as GATT service data instead — fall back to that
+        // field so cross-platform discovery works.
+        var localName = advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? ""
+        if localName.isEmpty,
+           let serviceDataMap = advertisementData[CBAdvertisementDataServiceDataKey] as? [CBUUID: Data],
+           let serviceData = serviceDataMap[NearbyBlePlugin.serviceUUID],
+           let decoded = String(data: serviceData, encoding: .utf8) {
+            localName = decoded
+        }
         let parts = localName.split(separator: "|", maxSplits: 1)
         let advGameType = parts.count > 0 ? String(parts[0]) : "unknown"
         let playerName = parts.count > 1 ? String(parts[1]) : "Unknown Player"

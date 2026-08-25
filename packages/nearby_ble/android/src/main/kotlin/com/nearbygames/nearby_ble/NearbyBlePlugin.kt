@@ -510,14 +510,22 @@ class NearbyBlePlugin : FlutterPlugin, MethodCallHandler, EventChannel.StreamHan
             val id = device.address
             discoveredDevices[id] = device
 
-            // Parse service data for game type and player name
+            // Parse service data for game type and player name. Android hosts encode
+            // this as GATT service data; iOS hosts (CoreBluetooth peripheral role has
+            // no service-data API) encode it in the GAP local name instead — fall back
+            // to that field so cross-platform discovery works.
             val serviceData = scanResult.scanRecord?.getServiceData(ParcelUuid(SERVICE_UUID))
+            val encoded = if (serviceData != null) {
+                String(serviceData, StandardCharsets.UTF_8)
+            } else {
+                scanResult.scanRecord?.deviceName
+            }
+
             var advGameType = "unknown"
             var playerName = "Unknown Player"
 
-            if (serviceData != null) {
-                val dataStr = String(serviceData, StandardCharsets.UTF_8)
-                val parts = dataStr.split("|", limit = 2)
+            if (encoded != null) {
+                val parts = encoded.split("|", limit = 2)
                 if (parts.isNotEmpty()) advGameType = parts[0]
                 if (parts.size > 1) playerName = parts[1]
             }
