@@ -4,6 +4,7 @@ Abre la app, descubre jugadores cercanos y comienza una partida en segundos. Dis
 
 Características:
 • Juega por Bluetooth con jugadores cercanos
+• Multiplataforma: juega con amigos en Android o iPhone
 • Sin conexión a internet
 • Reglas clásicas con un tablero hermoso
 • Emparejamiento rápido y sencillo

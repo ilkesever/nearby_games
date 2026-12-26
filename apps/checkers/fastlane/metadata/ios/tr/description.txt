@@ -4,6 +4,7 @@ Sadece uygulamayı açın, yakınlarınızdaki oyuncuları keşfedin ve saniyele
 
 Özellikler:
 • Yakındaki oyuncularla Bluetooth üzerinden dama oynayın
+• Platformlar arası: iPhone veya Android kullanan arkadaşlarınızla oynayın
 • İnternet bağlantısı gerekmez
 • Güzel 10×10 tahta üzerinde uluslararası dama kuralları
 • Tek cihazda iki oyuncu için Geç & Oyna modu

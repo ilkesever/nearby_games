@@ -4,6 +4,7 @@ Nahes Backgammon ermöglicht es dir, Freunde und Spieler in deiner Umgebung zu e
 
 Funktionen:
 • Backgammon mit nahegelegenen Spielern über Bluetooth spielen
+• Plattformübergreifend mit Freunden auf Android oder iPhone spielen
 • Keine Internetverbindung erforderlich
 • Klassische Backgammon-Regeln auf einem wunderschönen Brett
 • Pass & Play-Modus für zwei Spieler auf einem Gerät

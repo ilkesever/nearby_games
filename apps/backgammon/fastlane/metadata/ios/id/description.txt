@@ -4,6 +4,7 @@ Cukup buka aplikasi, temukan pemain di sekitar, dan mulai pertandingan dalam hit
 
 Fitur:
 • Bermain backgammon dengan pemain terdekat via Bluetooth
+• Lintas platform: bermain dengan teman di iPhone atau Android
 • Tidak perlu koneksi internet
 • Aturan backgammon klasik dengan papan yang indah
 • Mode lempar-main untuk dua pemain di satu perangkat

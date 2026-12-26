@@ -4,6 +4,7 @@ Abra o app, encontre jogadores próximos e comece uma partida em segundos. Lance
 
 Recursos:
 • Jogue gamão com jogadores próximos via Bluetooth
+• Multiplataforma: jogue com amigos no iPhone ou Android
 • Sem necessidade de conexão com a internet
 • Regras clássicas de gamão com um tabuleiro bonito
 • Modo passar e jogar para dois jogadores em um dispositivo

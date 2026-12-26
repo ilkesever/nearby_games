@@ -4,6 +4,7 @@ Simply open the app, discover nearby players, and start a match in seconds. Enjo
 
 Features:
 • Play chess with nearby players via Bluetooth
+• Cross-platform: play with friends on iPhone or Android
 • No internet connection required
 • Classic chess rules with a beautiful board
 • Fast and easy matchmaking

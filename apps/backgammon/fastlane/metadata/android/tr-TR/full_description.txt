@@ -4,6 +4,7 @@ Uygulamayı açın, yakınlardaki oyuncuları keşfedin ve saniyeler içinde bir
 
 Özellikler:
 • Bluetooth ile yakındaki oyuncularla oynayın
+• Platformlar arası: Android veya iPhone kullanan arkadaşlarınızla oynayın
 • İnternet bağlantısı gerekmez
 • Güzel tahta ile klasik tavla kuralları
 • Tek cihazda iki oyuncu için Sırayla Oyna modu

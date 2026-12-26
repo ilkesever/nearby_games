@@ -4,6 +4,7 @@ Simplemente abre la app, descubre jugadores cercanos e inicia una partida en seg
 
 Características:
 • Juega al backgammon con jugadores cercanos por Bluetooth
+• Multiplataforma: juega con amigos en iPhone o Android
 • No requiere conexión a internet
 • Reglas clásicas de backgammon con un tablero hermoso
 • Modo pasar y jugar para dos jugadores en un dispositivo

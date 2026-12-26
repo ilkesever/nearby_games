@@ -4,6 +4,7 @@ Ouvrez simplement l'application, découvrez les joueurs proches et commencez une
 
 Fonctionnalités :
 • Jouez aux dames avec des joueurs proches via Bluetooth
+• Multiplateforme : jouez avec vos amis sur iPhone ou Android
 • Aucune connexion internet requise
 • Règles internationales des dames sur un beau plateau 10×10
 • Mode Passer & Jouer pour deux joueurs sur un seul appareil

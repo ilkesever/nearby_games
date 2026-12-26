@@ -4,6 +4,7 @@ Nearby Backgammon lässt dich Freunde und Spieler in deiner Nähe zu einem klass
 
 Funktionen:
 • Backgammon mit nahegelegenen Spielern über Bluetooth spielen
+• Plattformübergreifend mit Freunden auf iPhone oder Android spielen
 • Keine Internetverbindung erforderlich
 • Klassische Backgammon-Regeln mit einem schönen Brett
 • Weitergabe-Modus für zwei Spieler auf einem Gerät

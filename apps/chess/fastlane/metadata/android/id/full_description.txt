@@ -4,6 +4,7 @@ Cukup buka aplikasinya, temukan pemain terdekat, dan mulai pertandingan dalam hi
 
 Fitur:
 • Bermain via Bluetooth dengan pemain terdekat
+• Lintas platform: bermain dengan teman di Android atau iPhone
 • Tidak perlu koneksi internet
 • Aturan catur klasik dengan papan yang indah
 • Pencocokan cepat dan mudah

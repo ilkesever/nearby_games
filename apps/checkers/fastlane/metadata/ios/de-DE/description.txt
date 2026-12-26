@@ -4,6 +4,7 @@ Nearby Checkers ermöglicht es Ihnen, Freunde und Spieler in der Nähe zu einer 
 
 Funktionen:
 • Dame mit Spielern in der Nähe über Bluetooth spielen
+• Plattformübergreifend mit Freunden auf iPhone oder Android spielen
 • Keine Internetverbindung erforderlich
 • Internationale Dameregeln auf einem schönen 10×10-Brett
 • Weitergabe-Modus für zwei Spieler auf einem Gerät

@@ -4,6 +4,7 @@ Abra o aplicativo, descubra jogadores próximos e comece uma partida em segundos
 
 Recursos:
 • Jogue via Bluetooth com jogadores próximos
+• Multiplataforma: jogue com amigos no iPhone ou Android
 • Sem necessidade de conexão à internet
 • Regras clássicas com um tabuleiro bonito
 • Emparelhamento rápido e fácil

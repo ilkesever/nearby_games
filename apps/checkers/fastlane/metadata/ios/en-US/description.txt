@@ -4,6 +4,7 @@ Simply open the app, discover nearby players, and start a match in seconds. Move
 
 Features:
 • Play checkers with nearby players via Bluetooth
+• Cross-platform: play with friends on iPhone or Android
 • No internet connection required
 • International draughts rules with a beautiful 10×10 board
 • Pass & Play mode for two players on one device

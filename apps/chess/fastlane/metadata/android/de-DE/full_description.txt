@@ -4,6 +4,7 @@ Nearby Schach ermöglicht es dir, Freunde und Spieler in deiner Umgebung zu eine
 
 Funktionen:
 • Schach mit nahegelegenen Spielern über Bluetooth spielen
+• Plattformübergreifend mit Freunden auf Android oder iPhone spielen
 • Keine Internetverbindung erforderlich
 • Klassische Schachregeln auf einem wunderschönen Brett
 • Schnelles und einfaches Matchmaking

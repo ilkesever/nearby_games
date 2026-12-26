@@ -4,6 +4,7 @@ Simplemente abre la app, descubre jugadores cercanos e inicia una partida en seg
 
 Características:
 • Juega a las damas con jugadores cercanos por Bluetooth
+• Multiplataforma: juega con amigos en iPhone o Android
 • Sin conexión a internet
 • Reglas internacionales de damas en un hermoso tablero 10×10
 • Modo Pasar & Jugar para dos jugadores en un mismo dispositivo

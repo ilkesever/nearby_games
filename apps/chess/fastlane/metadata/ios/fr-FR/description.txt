@@ -4,6 +4,7 @@ Ouvrez simplement l'application, découvrez les joueurs à proximité et commenc
 
 Fonctionnalités :
 • Jouez via Bluetooth avec des joueurs proches
+• Multiplateforme : jouez avec vos amis sur iPhone ou Android
 • Aucune connexion internet requise
 • Règles classiques avec un magnifique plateau
 • Mise en relation rapide et facile

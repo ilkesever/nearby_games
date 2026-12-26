@@ -4,6 +4,7 @@ Basta abrir o app, descobrir jogadores próximos e começar uma partida em segun
 
 Recursos:
 • Jogue damas com jogadores próximos via Bluetooth
+• Multiplataforma: jogue com amigos no Android ou iPhone
 • Sem conexão com a internet
 • Regras internacionais de damas em um belo tabuleiro 10×10
 • Modo Passar & Jogar para dois jogadores em um dispositivo

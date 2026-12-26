@@ -4,6 +4,7 @@ Cukup buka aplikasi, temukan pemain terdekat, dan mulai pertandingan dalam hitun
 
 Fitur:
 • Main dam dengan pemain terdekat via Bluetooth
+• Lintas platform: bermain dengan teman di iPhone atau Android
 • Tidak memerlukan koneksi internet
 • Aturan dam internasional dengan papan 10×10 yang indah
 • Mode Oper & Main untuk dua pemain di satu perangkat

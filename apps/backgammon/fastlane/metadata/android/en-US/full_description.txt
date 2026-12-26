@@ -4,6 +4,7 @@ Simply open the app, discover nearby players, and start a match in seconds. Roll
 
 Features:
 • Play backgammon with nearby players via Bluetooth
+• Cross-platform: play with friends on Android or iPhone
 • No internet connection required
 • Classic backgammon rules with a beautiful board
 • Pass & Play mode for two players on one device
