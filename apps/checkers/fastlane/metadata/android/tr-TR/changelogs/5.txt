@@ -1,0 +1,2 @@
+• Uygulamanın "Bluetooth başlatılıyor" ekranında takılı kalması giderildi
+• iPhone ve Android cihazlar artık birbirini bulup birlikte oynayabiliyor

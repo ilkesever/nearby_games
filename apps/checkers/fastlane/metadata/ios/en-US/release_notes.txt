@@ -1,4 +1,2 @@
-• Initial release
-• Bluetooth multiplayer — no internet required
-• Pass & Play local mode
-• 12 languages: Arabic, Bengali, Chinese, English, French, German, Hindi, Indonesian, Portuguese, Russian, Spanish, Turkish
+• Improved Bluetooth connection reliability
+• iPhone and Android devices can now find each other and play together

@@ -1,0 +1,2 @@
+• Corrigido o travamento em "Inicializando Bluetooth"
+• Dispositivos iPhone e Android agora podem se encontrar e jogar juntos

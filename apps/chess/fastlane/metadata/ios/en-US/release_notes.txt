@@ -1,4 +1,2 @@
-• Added in-app rating prompt
-• German language support
-• 12 languages total: Arabic, Bengali, Chinese, English, French, German, Hindi, Indonesian, Portuguese, Russian, Spanish, Turkish
-• Bluetooth connection improvements
+• Improved Bluetooth connection reliability
+• iPhone and Android devices can now find each other and play together

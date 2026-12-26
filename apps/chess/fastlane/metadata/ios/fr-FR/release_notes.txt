@@ -1,4 +1,2 @@
-• Ajout d'une invite d'évaluation intégrée
-• Support de la langue allemande
-• 12 langues au total : arabe, bengali, chinois, anglais, français, allemand, hindi, indonésien, portugais, russe, espagnol, turc
-• Améliorations de la connexion Bluetooth
+• Connexion Bluetooth plus fiable
+• Les appareils iPhone et Android peuvent désormais se trouver et jouer ensemble

@@ -35,8 +35,9 @@ public class NearbyBlePlugin: NSObject, FlutterPlugin {
     private var connectedCentral: CBCentral?
     private var subscribedCentrals: [CBCentral] = []
 
-    // BLE dispatch queue — avoids blocking the main/UI thread
-    private let bleQueue = DispatchQueue(label: "com.nearbygames.ble", qos: .userInitiated)
+    // BLE callbacks run on the main queue (nil) so all shared state access is
+    // single-threaded and Flutter result/event calls are on the correct thread.
+    // Scan callbacks are lightweight so this doesn't affect UI performance.
 
     // State
     private var localPlayerName: String = "Player"
@@ -45,6 +46,23 @@ public class NearbyBlePlugin: NSObject, FlutterPlugin {
     private var sessionId: String = ""
     private var isHosting = false
     private var isScanning = false
+    // Tracks which device IDs have already been emitted as deviceFound, so that
+    // repeated callbacks (needed for allowDuplicates:true to capture scan responses)
+    // don't emit duplicates to Dart.
+    private var emittedDeviceIds: Set<String> = []
+    // Peripherals currently undergoing a probe connect (to read playerInfoChar
+    // and determine game type + player name before emitting deviceFound).
+    private var probingPeripherals: Set<String> = []
+    // Delayed-probe timers: when localName is absent we wait briefly for the
+    // scan response to arrive (iPhones/iPads deliver it within ~100ms). Only
+    // if no scan response arrives do we probe-connect (the Mac case).
+    private var pendingProbeTimers: [String: DispatchWorkItem] = [:]
+
+    // Deferred hosting: store args+result when peripheral manager isn't ready yet,
+    // and store ad data until the service-add callback confirms registration.
+    private var pendingHostingArgs: [String: Any]? = nil
+    private var pendingHostingResult: FlutterResult? = nil
+    private var pendingAdvertisementData: [String: Any]? = nil
 
     // Message chunking/reassembly
     /// Magic byte prefix for chunked messages (0xAA is not valid UTF-8 start for JSON).
@@ -110,8 +128,8 @@ public class NearbyBlePlugin: NSObject, FlutterPlugin {
     // MARK: - Initialize
 
     private func initialize(result: @escaping FlutterResult) {
-        centralManager = CBCentralManager(delegate: self, queue: bleQueue)
-        peripheralManager = CBPeripheralManager(delegate: self, queue: bleQueue)
+        centralManager = CBCentralManager(delegate: self, queue: nil)
+        peripheralManager = CBPeripheralManager(delegate: self, queue: nil)
         result(nil)
     }
 
@@ -147,17 +165,19 @@ public class NearbyBlePlugin: NSObject, FlutterPlugin {
 
     private func startHosting(args: [String: Any], result: @escaping FlutterResult) {
         guard peripheralManager?.state == .poweredOn else {
-            result(FlutterError(code: "BLE_DISABLED",
-                              message: "Bluetooth is not enabled",
-                              details: nil))
+            // Peripheral manager isn't ready yet — defer until peripheralManagerDidUpdateState
+            pendingHostingArgs = args
+            pendingHostingResult = result
             return
         }
+        doStartHosting(args: args, result: result)
+    }
 
+    private func doStartHosting(args: [String: Any], result: @escaping FlutterResult) {
         gameType = args["gameType"] as? String ?? "unknown"
         localPlayerName = args["playerName"] as? String ?? "Player"
         sessionId = UUID().uuidString
 
-        // Create GATT service with characteristics
         messageChar = CBMutableCharacteristic(
             type: NearbyBlePlugin.messageCharUUID,
             properties: [.write, .notify, .writeWithoutResponse],
@@ -165,7 +185,7 @@ public class NearbyBlePlugin: NSObject, FlutterPlugin {
             permissions: [.writeable, .readable]
         )
 
-        let playerData = localPlayerName.data(using: .utf8)
+        let playerData = "\(gameType)|\(localPlayerName)".data(using: .utf8)
         playerInfoChar = CBMutableCharacteristic(
             type: NearbyBlePlugin.playerInfoCharUUID,
             properties: [.read],
@@ -176,20 +196,29 @@ public class NearbyBlePlugin: NSObject, FlutterPlugin {
         gameService = CBMutableService(type: NearbyBlePlugin.serviceUUID, primary: true)
         gameService?.characteristics = [messageChar!, playerInfoChar!]
 
-        peripheralManager?.add(gameService!)
-
-        // Start advertising
-        let advertisementData: [String: Any] = [
+        // Store ad data — startAdvertising is called in peripheralManagerDidAddService
+        // once the service registration is confirmed, avoiding a startup race.
+        pendingAdvertisementData = [
             CBAdvertisementDataServiceUUIDsKey: [NearbyBlePlugin.serviceUUID],
             CBAdvertisementDataLocalNameKey: "\(gameType)|\(localPlayerName)"
         ]
-        peripheralManager?.startAdvertising(advertisementData)
-        isHosting = true
 
+        peripheralManager?.add(gameService!)
+        isHosting = true
         result(nil)
     }
 
     private func stopHosting(result: @escaping FlutterResult) {
+        // If hosting was queued but never started, fail the pending result
+        if let pendingResult = pendingHostingResult {
+            pendingResult(FlutterError(code: "BLE_CANCELLED",
+                                      message: "Hosting stopped before it started",
+                                      details: nil))
+        }
+        pendingHostingArgs = nil
+        pendingHostingResult = nil
+        pendingAdvertisementData = nil
+
         peripheralManager?.stopAdvertising()
         if let service = gameService {
             peripheralManager?.remove(service)
@@ -212,10 +241,15 @@ public class NearbyBlePlugin: NSObject, FlutterPlugin {
 
         scanningGameType = args["gameType"] as? String ?? ""
         discoveredPeripherals.removeAll()
+        emittedDeviceIds.removeAll()
+        pendingProbeTimers.values.forEach { $0.cancel() }
+        pendingProbeTimers.removeAll()
 
+        // allowDuplicates:true so didDiscover fires again when the scan response
+        // (where Android hosts put the game type) arrives. Deduplicated in didDiscover.
         centralManager?.scanForPeripherals(
             withServices: [NearbyBlePlugin.serviceUUID],
-            options: [CBCentralManagerScanOptionAllowDuplicatesKey: false]
+            options: [CBCentralManagerScanOptionAllowDuplicatesKey: true]
         )
         isScanning = true
 
@@ -225,6 +259,15 @@ public class NearbyBlePlugin: NSObject, FlutterPlugin {
     private func stopScanning(result: @escaping FlutterResult) {
         centralManager?.stopScan()
         isScanning = false
+        emittedDeviceIds.removeAll()
+        pendingProbeTimers.values.forEach { $0.cancel() }
+        pendingProbeTimers.removeAll()
+        for id in probingPeripherals {
+            if let p = discoveredPeripherals[id] {
+                centralManager?.cancelPeripheralConnection(p)
+            }
+        }
+        probingPeripherals.removeAll()
         result(nil)
     }
 
@@ -435,13 +478,45 @@ extension NearbyBlePlugin: CBCentralManagerDelegate {
             localName = decoded
         }
         let parts = localName.split(separator: "|", maxSplits: 1)
-        let advGameType = parts.count > 0 ? String(parts[0]) : "unknown"
-        let playerName = parts.count > 1 ? String(parts[1]) : "Unknown Player"
+        let advGameType: String
+        let playerName: String
+        if parts.count >= 2 {
+            // Scan response with full localName arrived — cancel any pending probe timer.
+            pendingProbeTimers[id]?.cancel()
+            pendingProbeTimers.removeValue(forKey: id)
+            advGameType = String(parts[0])
+            playerName  = String(parts[1])
+        } else if localName.isEmpty {
+            // No game info yet — the scan response may still be coming. Wait 500 ms;
+            // if it doesn't arrive, probe-connect and read playerInfoChar instead.
+            guard !probingPeripherals.contains(id) && !emittedDeviceIds.contains(id)
+                    && pendingProbeTimers[id] == nil else { return }
+            let work = DispatchWorkItem { [weak self] in
+                guard let self = self,
+                      !self.emittedDeviceIds.contains(id),
+                      !self.probingPeripherals.contains(id),
+                      let p = self.discoveredPeripherals[id] else { return }
+                self.pendingProbeTimers.removeValue(forKey: id)
+                self.probingPeripherals.insert(id)
+                p.delegate = self
+                self.centralManager?.connect(p, options: nil)
+            }
+            pendingProbeTimers[id] = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: work)
+            return
+        } else {
+            return  // Has a non-game local name, or no name info at all — skip
+        }
 
         // Filter by game type
         if !scanningGameType.isEmpty && advGameType != scanningGameType {
             return
         }
+
+        // Deduplicate: with allowDuplicates:true we may get called many times per
+        // device as successive ad packets arrive. Only emit deviceFound once.
+        guard !emittedDeviceIds.contains(id) else { return }
+        emittedDeviceIds.insert(id)
 
         sendEvent([
             "event": "deviceFound",
@@ -464,6 +539,11 @@ extension NearbyBlePlugin: CBCentralManagerDelegate {
     public func centralManager(_ central: CBCentralManager,
                                didFailToConnect peripheral: CBPeripheral,
                                error: Error?) {
+        let id = peripheral.identifier.uuidString
+        if probingPeripherals.contains(id) {
+            probingPeripherals.remove(id)
+            return
+        }
         pendingConnectResult?(FlutterError(
             code: "BLE_CONNECTION_FAILED",
             message: error?.localizedDescription ?? "Failed to connect",
@@ -475,12 +555,14 @@ extension NearbyBlePlugin: CBCentralManagerDelegate {
     public func centralManager(_ central: CBCentralManager,
                                didDisconnectPeripheral peripheral: CBPeripheral,
                                error: Error?) {
+        let id = peripheral.identifier.uuidString
+        if probingPeripherals.contains(id) {
+            probingPeripherals.remove(id)
+            return   // probe disconnect — not a game disconnect
+        }
         connectedPeripheral = nil
         messageCharacteristic = nil
-
-        sendEvent([
-            "event": "disconnected"
-        ])
+        sendEvent(["event": "disconnected"])
     }
 }
 
@@ -507,11 +589,13 @@ extension NearbyBlePlugin: CBPeripheralDelegate {
                            error: Error?) {
         guard let characteristics = service.characteristics else { return }
 
+        let id = peripheral.identifier.uuidString
         for char in characteristics {
             if char.uuid == NearbyBlePlugin.messageCharUUID {
-                messageCharacteristic = char
-                // Subscribe to notifications from host
-                peripheral.setNotifyValue(true, for: char)
+                if !probingPeripherals.contains(id) {
+                    messageCharacteristic = char
+                    peripheral.setNotifyValue(true, for: char)
+                }
             } else if char.uuid == NearbyBlePlugin.playerInfoCharUUID {
                 peripheral.readValue(for: char)
             }
@@ -531,29 +615,48 @@ extension NearbyBlePlugin: CBPeripheralDelegate {
                 ])
             }
         } else if characteristic.uuid == NearbyBlePlugin.playerInfoCharUUID {
-            // Got the host's player name
-            if let data = characteristic.value,
-               let hostName = String(data: data, encoding: .utf8) {
+            guard let data = characteristic.value,
+                  let infoString = String(data: data, encoding: .utf8) else { return }
+
+            // playerInfoChar encodes "gameType|playerName" so probes can identify the game.
+            let infoParts = infoString.split(separator: "|", maxSplits: 1)
+            let hostGameType = infoParts.count >= 2 ? String(infoParts[0]) : scanningGameType
+            let hostName     = infoParts.count >= 2 ? String(infoParts[1]) : infoString
+
+            let id = peripheral.identifier.uuidString
+
+            if probingPeripherals.contains(id) {
+                // Probe complete — disconnect then emit deviceFound if game type matches.
+                centralManager?.cancelPeripheralConnection(peripheral)
+                guard scanningGameType.isEmpty || hostGameType == scanningGameType else { return }
+                guard !emittedDeviceIds.contains(id) else { return }
+                emittedDeviceIds.insert(id)
+                sendEvent([
+                    "event": "deviceFound",
+                    "device": [
+                        "id": id,
+                        "name": hostName,
+                        "gameType": hostGameType,
+                        "rssi": 0,
+                        "metadata": [:] as [String: String]
+                    ]
+                ])
+            } else {
+                // Game connection — complete the connect call.
                 let connection: [String: Any] = [
                     "sessionId": sessionId.isEmpty ? UUID().uuidString : sessionId,
                     "remoteDevice": [
-                        "id": peripheral.identifier.uuidString,
+                        "id": id,
                         "name": hostName,
-                        "gameType": scanningGameType,
+                        "gameType": hostGameType.isEmpty ? scanningGameType : hostGameType,
                         "metadata": [:] as [String: String]
                     ],
                     "localRole": "joiner",
                     "connectedAt": ISO8601DateFormatter().string(from: Date())
                 ]
-
-                // Complete the pending connect call
                 pendingConnectResult?(connection)
                 pendingConnectResult = nil
-
-                sendEvent([
-                    "event": "connected",
-                    "connection": connection
-                ])
+                sendEvent(["event": "connected", "connection": connection])
             }
         }
     }
@@ -582,18 +685,47 @@ extension NearbyBlePlugin: CBPeripheralDelegate {
 extension NearbyBlePlugin: CBPeripheralManagerDelegate {
 
     public func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
-        // State updates handled by isAvailable/requestPermissions
+        switch peripheral.state {
+        case .poweredOn:
+            if let args = pendingHostingArgs, let result = pendingHostingResult {
+                pendingHostingArgs = nil
+                pendingHostingResult = nil
+                doStartHosting(args: args, result: result)
+            }
+        case .poweredOff:
+            pendingHostingArgs = nil
+            pendingHostingResult?(FlutterError(code: "BLE_DISABLED",
+                                               message: "Bluetooth is turned off",
+                                               details: nil))
+            pendingHostingResult = nil
+        case .unauthorized:
+            pendingHostingArgs = nil
+            pendingHostingResult?(FlutterError(code: "BLE_PERMISSION_DENIED",
+                                               message: "Bluetooth permission denied",
+                                               details: nil))
+            pendingHostingResult = nil
+        default:
+            break
+        }
     }
 
     public func peripheralManager(_ peripheral: CBPeripheralManager,
                                   didAdd service: CBService,
                                   error: Error?) {
         if let error = error {
+            isHosting = false
+            pendingAdvertisementData = nil
             sendEvent([
                 "event": "error",
                 "code": "BLE_UNAVAILABLE",
                 "message": "Failed to add service: \(error.localizedDescription)"
             ])
+            return
+        }
+        // Service registered — safe to start advertising now
+        if let adData = pendingAdvertisementData {
+            pendingAdvertisementData = nil
+            peripheral.startAdvertising(adData)
         }
     }
 
@@ -664,7 +796,7 @@ extension NearbyBlePlugin: CBPeripheralManagerDelegate {
     public func peripheralManager(_ peripheral: CBPeripheralManager,
                                   didReceiveRead request: CBATTRequest) {
         if request.characteristic.uuid == NearbyBlePlugin.playerInfoCharUUID {
-            if let data = localPlayerName.data(using: .utf8) {
+            if let data = "\(gameType)|\(localPlayerName)".data(using: .utf8) {
                 request.value = data
                 peripheral.respond(to: request, withResult: .success)
             } else {

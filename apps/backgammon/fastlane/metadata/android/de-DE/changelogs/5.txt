@@ -1,0 +1,2 @@
+• Problem behoben, bei dem die App bei „Bluetooth wird initialisiert“ hängen blieb
+• iPhone- und Android-Geräte können sich jetzt gegenseitig finden und zusammen spielen

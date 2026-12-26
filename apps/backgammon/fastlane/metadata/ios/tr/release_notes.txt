@@ -1,3 +1,2 @@
-• Hindi ve Bengalce için eksik çeviriler düzeltildi
-• Açılış zarı, taş çıkarma ve aksiyon butonları dahil tüm oyun içi metinler yerelleştirildi
-• Hata düzeltmeleri ve iyileştirmeler
+• Bluetooth bağlantısı daha güvenilir hale getirildi
+• iPhone ve Android cihazlar artık birbirini bulup birlikte oynayabiliyor

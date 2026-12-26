@@ -1,3 +1,2 @@
-• Perbaikan terjemahan yang hilang untuk Hindi dan Bengali
-• Lokalisasi semua teks dalam game termasuk lemparan awal, pion keluar, dan tombol aksi
-• Perbaikan bug dan peningkatan
+• Koneksi Bluetooth lebih andal
+• Perangkat iPhone dan Android kini dapat saling menemukan dan bermain bersama

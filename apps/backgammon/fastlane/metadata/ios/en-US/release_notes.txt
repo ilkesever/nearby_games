@@ -1,3 +1,2 @@
-• Fixed missing translations for Hindi and Bengali
-• Localized all in-game text including opening roll, bore-off labels, and action buttons
-• Bug fixes and improvements
+• Improved Bluetooth connection reliability
+• iPhone and Android devices can now find each other and play together

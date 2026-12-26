@@ -1,4 +1,2 @@
-• Uygulama içi derecelendirme istemi eklendi
-• Almanca dil desteği
-• Toplam 12 dil: Arapça, Bengalce, Çince, İngilizce, Fransızca, Almanca, Hintçe, Endonezce, Portekizce, Rusça, İspanyolca, Türkçe
-• Bluetooth bağlantı iyileştirmeleri
+• Bluetooth bağlantısı daha güvenilir hale getirildi
+• iPhone ve Android cihazlar artık birbirini bulup birlikte oynayabiliyor

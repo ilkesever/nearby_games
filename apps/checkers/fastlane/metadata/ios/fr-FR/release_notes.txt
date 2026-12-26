@@ -1,4 +1,2 @@
-• Version initiale
-• Multijoueur Bluetooth — sans internet
-• Mode Passer & Jouer local
-• 12 langues : arabe, bengali, chinois, anglais, français, allemand, hindi, indonésien, portugais, russe, espagnol, turc
+• Connexion Bluetooth plus fiable
+• Les appareils iPhone et Android peuvent désormais se trouver et jouer ensemble

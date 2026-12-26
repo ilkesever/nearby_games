@@ -1,4 +1,2 @@
-• Rilis pertama
-• Multipemain Bluetooth — tanpa internet
-• Mode Oper & Main lokal
-• 12 bahasa: Arab, Bengali, Tionghoa, Inggris, Prancis, Jerman, Hindi, Indonesia, Portugis, Rusia, Spanyol, Turki
+• Koneksi Bluetooth lebih andal
+• Perangkat iPhone dan Android kini dapat saling menemukan dan bermain bersama

@@ -353,8 +353,12 @@ class NearbyBlePlugin : FlutterPlugin, MethodCallHandler, EventChannel.StreamHan
                 connectedCentralDevice = device
                 Log.d(TAG, "Central connected: ${device.address}")
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                subscribedDevices.removeAll { it.address == device.address }
-                if (subscribedDevices.isEmpty()) {
+                // iOS scanners briefly connect just to read playerInfo; those never
+                // subscribe, so their disconnect must not end the hosted session.
+                val wasSubscribed = subscribedDevices.removeAll { it.address == device.address }
+                if (!wasSubscribed) {
+                    if (connectedCentralDevice?.address == device.address) connectedCentralDevice = null
+                } else if (subscribedDevices.isEmpty()) {
                     connectedCentralDevice = null
                     sendEvent(mapOf("event" to "disconnected"))
                 }
@@ -655,7 +659,9 @@ class NearbyBlePlugin : FlutterPlugin, MethodCallHandler, EventChannel.StreamHan
             status: Int
         ) {
             if (characteristic.uuid == PLAYER_INFO_CHAR_UUID && status == BluetoothGatt.GATT_SUCCESS) {
-                val hostName = characteristic.value?.let { String(it, StandardCharsets.UTF_8) } ?: "Unknown"
+                // iOS hosts send "gameType|playerName"; Android hosts send just the name.
+                val hostName = characteristic.value?.let { String(it, StandardCharsets.UTF_8) }
+                    ?.substringAfter("|") ?: "Unknown"
 
                 val connection = mapOf(
                     "sessionId" to (if (sessionId.isEmpty()) UUID.randomUUID().toString() else sessionId),

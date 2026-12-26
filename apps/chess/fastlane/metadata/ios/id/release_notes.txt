@@ -1,4 +1,2 @@
-• Tambahan prompt penilaian dalam aplikasi
-• Dukungan bahasa Jerman
-• Total 12 bahasa: Arab, Bengali, Cina, Inggris, Prancis, Jerman, Hindi, Indonesia, Portugis, Rusia, Spanyol, Turki
-• Peningkatan koneksi Bluetooth
+• Koneksi Bluetooth lebih andal
+• Perangkat iPhone dan Android kini dapat saling menemukan dan bermain bersama

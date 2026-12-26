@@ -1,3 +1,2 @@
-• Corrección de traducciones faltantes para hindi y bengalí
-• Localización de todo el texto del juego, incluyendo tirada inicial, fichas sacadas y botones de acción
-• Correcciones y mejoras
+• Conexión Bluetooth más fiable
+• Los dispositivos iPhone y Android ahora pueden encontrarse y jugar juntos

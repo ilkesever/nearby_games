@@ -16,7 +16,7 @@ Uses CoreBluetooth for iOS↔Android multiplayer gaming without internet.
   s.source           = { :path => '.' }
   s.source_files = 'Classes/**/*'
   s.dependency 'Flutter'
-  s.platform = :ios, '14.0'
+  s.platform = :ios, '15.0'
   s.frameworks = 'CoreBluetooth'
 
   # Flutter.framework does not contain a i386 slice.

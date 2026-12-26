@@ -1,4 +1,2 @@
-• Erstveröffentlichung
-• Bluetooth-Multiplayer — kein Internet erforderlich
-• Lokaler Weitergabe-Modus
-• 12 Sprachen: Arabisch, Bengalisch, Chinesisch, Englisch, Französisch, Deutsch, Hindi, Indonesisch, Portugiesisch, Russisch, Spanisch, Türkisch
+• Zuverlässigere Bluetooth-Verbindung
+• iPhone- und Android-Geräte können sich jetzt gegenseitig finden und zusammen spielen

@@ -1,4 +1,2 @@
-• Añadida solicitud de valoración en la aplicación
-• Soporte del idioma alemán
-• 12 idiomas en total: árabe, bengalí, chino, inglés, francés, alemán, hindi, indonesio, portugués, ruso, español, turco
-• Mejoras en la conexión Bluetooth
+• Conexión Bluetooth más fiable
+• Los dispositivos iPhone y Android ahora pueden encontrarse y jugar juntos
