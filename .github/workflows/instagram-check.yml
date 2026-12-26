@@ -20,7 +20,7 @@ jobs:
           TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
         run: |
           python3 - <<'PY'
-          import json, os, sys, urllib.error, urllib.parse, urllib.request
+          import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
           token = os.environ["TOKEN"].strip()
           if not token:
@@ -34,10 +34,10 @@ jobs:
           print(f"::notice::value looks like: {kind}; {'over' if len(token) > 100 else 'under'} 100 characters; "
                 f"{'no' if clean else 'has'} unexpected characters")
 
-          def get(path, fields):
-              query = urllib.parse.urlencode({"fields": fields, "access_token": token})
+          def get(path, **params):
+              query = urllib.parse.urlencode({**params, "access_token": token})
               try:
-                  with urllib.request.urlopen(f"https://graph.instagram.com/{path}?{query}", timeout=30) as r:
+                  with urllib.request.urlopen(f"https://graph.facebook.com/{path}?{query}", timeout=30) as r:
                       return json.load(r)
               except urllib.error.HTTPError as e:
                   try:
@@ -47,8 +47,16 @@ jobs:
                       code = None
                   sys.exit(f"::error::REFUSED: {path.split('/')[-1]} HTTP {e.code}, Instagram error code {code}")
 
-          me = get("me", "user_id,username,account_type")
-          print("::notice::account:", me.get("username"), "type:", me.get("account_type"))
-          get(f"{me['user_id']}/content_publishing_limit", "quota_usage")
-          print("::notice::publishing permission: ok")
+          account = "17841470626500684"
+          print("::notice::account:", get(account, fields="username").get("username"))
+          get(f"{account}/content_publishing_limit", fields="quota_usage")
+          print("::notice::publishing limit: readable")
+
+          info = get("debug_token", input_token=token).get("data", {})
+          def when(key):
+              t = info.get(key)
+              return time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(t)) if t else "never" if t == 0 else "not given"
+          print(f"::notice::token type: {info.get('type')}; expires: {when('expires_at')}; "
+                f"data access expires: {when('data_access_expires_at')}")
+          print("::notice::permissions:", ", ".join(info.get("scopes", [])))
           PY
