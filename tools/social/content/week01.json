@@ -1,0 +1,63 @@
+[
+  {
+    "day": 1, "kind": "launch", "game": "chess",
+    "headline": "Two phones.<br>No internet.",
+    "sub": "Chess, backgammon and checkers over Bluetooth.",
+    "caption": "Sit down, open the app, find the phone across the table. That's the whole setup.\n\nNearby Games is chess, backgammon and checkers for two people in the same place, over Bluetooth. iPhone and Android can play each other.\n\nWe'll post puzzles here every week. First one is tomorrow.\n\n#chess #backgammon #checkers #boardgames",
+    "alt": "Two phones facing each other, showing the same chess game from White's side and from Black's side."
+  },
+  {
+    "day": 2, "kind": "chess", "game": "chess",
+    "headline": "Mate in 1.",
+    "sub": "White to move. Black is about to take on e1.",
+    "fen": "3r2rk/pp4pp/8/2p3N1/8/2q5/5PPP/4R1K1 w - - 0 1", "line": ["Nf7#"],
+    "answer": "Nf7 mate.",
+    "answer_sub": "Smothered. The king is boxed in by his own rook and pawns.",
+    "caption": "Black has a queen and two rooks, and threatens mate on e1. You have one move.\n\nWhat do you play? Answer in tomorrow's story.\n\n#chess #chesspuzzle #matein1 #chesstactics",
+    "alt": "Chess puzzle. White: king g1, rook e1, knight g5, pawns f2, g2, h2. Black: king h8, queen c3, rooks d8 and g8, pawns a7, b7, c5, g7, h7. White to move and mate in one."
+  },
+  {
+    "day": 3, "kind": "backgammon", "game": "backgammon",
+    "headline": "You open with 3-1.",
+    "sub": "White to play. What's your move?",
+    "dice": [3, 1], "play": [[8, 5], [6, 5]],
+    "answer": "8/5, 6/5.",
+    "answer_sub": "It makes your 5-point, a block Black has to deal with all game.",
+    "caption": "First roll of the game and it's a 3-1. Good players barely stop to think about this one.\n\nWhat's your move? Answer in tomorrow's story.\n\n#backgammon #tavla #backgammonstrategy #boardgames",
+    "alt": "Backgammon board in the starting position with dice showing 3 and 1. White to play."
+  },
+  {
+    "day": 4, "kind": "checkers", "game": "checkers",
+    "headline": "Which man jumps?",
+    "sub": "Four white men have a capture. Only one is legal.",
+    "white": [27, 32, 37, 42, 46, 47, 49], "black": [8, 14, 17, 19, 29, 31, 38, 39], "takes": 4,
+    "answer": "This one takes four.",
+    "answer_sub": "In international draughts you must play the longest capture.",
+    "caption": "Four white men have a capture here, and only one of those captures is legal.\n\nHint: this is 10×10 international draughts, so count before you jump. Answer in tomorrow's story.\n\n#checkers #draughts #dama #boardgames",
+    "alt": "International draughts puzzle on a 10 by 10 board. Seven white men and eight black men. White to move."
+  },
+  {
+    "day": 5, "kind": "flight", "game": "chess",
+    "headline": "All the signal<br>you need.",
+    "sub": "Two seats, two phones, one long flight.",
+    "caption": "Airplane mode on, then switch Bluetooth back on if your airline allows it. That's enough for a game.\n\nWho's in the seat next to you?\n\n#chess #backgammon #travelgames #longflight",
+    "alt": "Phone settings: Airplane Mode on, Wi-Fi off, Bluetooth on."
+  },
+  {
+    "day": 6, "kind": "chess", "game": "chess",
+    "headline": "Mate in 2.",
+    "sub": "White to move. Morphy found it in Paris, 1858.",
+    "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 0", "line": ["Qb8+", "Nxb8", "Rd8#"],
+    "answer": "Qb8+! Nxb8, Rd8 mate.",
+    "answer_sub": "He gave up the queen and won with his last two pieces.",
+    "caption": "Paul Morphy played this at the Paris opera in 1858, against a duke and a count who were sharing the black pieces.\n\nWhite mates in two. Can you see it? Answer in tomorrow's story.\n\n#chess #chesspuzzle #matein2 #morphy",
+    "alt": "Chess puzzle from Morphy's Opera Game. White: king c1, queen b3, rook d1, bishop g5, pawns a2, b2, c2, e4, f2, g2, h2. Black: king e8, queen e6, rook h8, bishop f8, knight d7, pawns a7, e5, f7, g7, h7. White to move and mate in two."
+  },
+  {
+    "day": 7, "kind": "pick", "game": "backgammon",
+    "headline": "You can only<br>keep one.",
+    "sub": "Which one stays?",
+    "caption": "One game for the rest of your life. The other two are gone.\n\nChess, backgammon or checkers? Tell us below, and tag the person you'd play it with.\n\n#chess #backgammon #checkers #boardgames",
+    "alt": "Three panels labelled Chess, Backgammon and Checkers, each showing its pieces."
+  }
+]
