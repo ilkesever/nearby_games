@@ -1,0 +1,45 @@
+name: Instagram connection check
+
+# Read-only: asks Instagram which account the token belongs to and whether it
+# may publish. Posts nothing. Logs are public, so print only the lines below.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/zen-ramanujan-wiyrzs"]
+    paths: [".github/workflows/instagram-check.yml"]
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check token
+        env:
+          TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.parse, urllib.request
+
+          token = os.environ["TOKEN"].strip()
+          if not token:
+              sys.exit("::error::MISSING: secret INSTAGRAM_ACCESS_TOKEN is not set")
+
+          def get(path, fields):
+              query = urllib.parse.urlencode({"fields": fields, "access_token": token})
+              try:
+                  with urllib.request.urlopen(f"https://graph.instagram.com/{path}?{query}", timeout=30) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  try:
+                      code = json.load(e).get("error", {}).get("code")
+                  except ValueError:
+                      code = None
+                  sys.exit(f"::error::REFUSED: {path.split('/')[-1]} HTTP {e.code}, Instagram error code {code}")
+
+          me = get("me", "user_id,username,account_type")
+          print("::notice::account:", me.get("username"), "type:", me.get("account_type"))
+          get(f"{me['user_id']}/content_publishing_limit", "quota_usage")
+          print("::notice::publishing permission: ok")
+          PY
