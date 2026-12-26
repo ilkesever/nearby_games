@@ -25,3 +25,5 @@ flutter:
         pluginClass: NearbyBlePlugin
       ios:
         pluginClass: NearbyBlePlugin
+      macos:
+        pluginClass: NearbyBlePlugin
