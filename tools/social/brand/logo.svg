@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">
+  <!-- A die face that is also a 2x2 board, with one man per player. Instagram crops it to a circle. -->
+  <rect width="1080" height="1080" fill="#bf360c"/>
+  <g transform="translate(540 540) scale(1.27) rotate(-10) translate(-540 -540)">
+    <clipPath id="tile"><rect x="260" y="260" width="560" height="560" rx="96"/></clipPath>
+    <rect x="260" y="282" width="560" height="560" rx="96" fill="#7d2006"/>
+    <g clip-path="url(#tile)">
+      <rect x="260" y="260" width="560" height="560" fill="#f7e3c1"/>
+      <rect x="540" y="260" width="280" height="280" fill="#8b4513"/>
+      <rect x="260" y="540" width="280" height="280" fill="#8b4513"/>
+    </g>
+    <circle cx="680" cy="400" r="98" fill="#1c1a19"/>
+    <circle cx="680" cy="400" r="68" fill="none" stroke="#5a5350" stroke-width="10"/>
+    <circle cx="400" cy="680" r="98" fill="#fffaf2"/>
+    <circle cx="400" cy="680" r="68" fill="none" stroke="#d3c4b2" stroke-width="10"/>
+  </g>
+</svg>
