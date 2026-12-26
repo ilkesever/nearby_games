@@ -1,0 +1,138 @@
+"""Publishes the next day of content to Instagram.
+
+    python tools/social/publish.py RENDERED_DIR STATE_DIR [--check]
+
+RENDERED_DIR has one folder per week, written by render.py. STATE_DIR is a clone
+of the `social` branch: it hosts the images, which Instagram downloads from a
+public URL, and published.json, which says what has already gone out.
+
+Every image is a container first and a post second. The container's ID is pushed
+before it is published, so a run that dies half-way is resumed, never repeated.
+--check creates the containers and stops: nothing appears on the account.
+"""
+import datetime
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+GRAPH = os.environ.get("GRAPH_URL", "https://graph.facebook.com")
+ACCOUNT = "17841470626500684"  # nearbygames.app
+ZONE, HOUR = ZoneInfo("Europe/Berlin"), 18
+
+
+def graph(method, path, **params):
+    data = urllib.parse.urlencode({**params, "access_token": os.environ["INSTAGRAM_ACCESS_TOKEN"].strip()})
+    url = f"{GRAPH}/{path}"
+    request = (urllib.request.Request(f"{url}?{data}") if method == "GET"
+               else urllib.request.Request(url, data.encode(), method="POST"))
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as e:
+        try:
+            error = json.load(e).get("error", {})
+        except ValueError:
+            error = {}
+        sys.exit(f"::error::Instagram refused {method} {path}: HTTP {e.code}, "
+                 f"code {error.get('code')}/{error.get('error_subcode')}: {error.get('message')}")
+
+
+class State:
+    def __init__(self, folder):
+        self.folder = Path(folder)
+        self.file = self.folder / "published.json"
+        self.data = json.loads(self.file.read_text()) if self.file.exists() else {}
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.folder), *args], check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def push(self, message):
+        self.file.write_text(json.dumps(self.data, indent=2) + "\n")
+        self.git("add", "-A")
+        if self.git("status", "--porcelain"):
+            self.git("commit", "-m", message)
+        self.git("push", "origin", "HEAD:refs/heads/social")
+
+    def done(self, key):
+        return "published" in self.data.get(key, {})
+
+
+def next_day(rendered, state):
+    """The first day that is not fully published: (key prefix, folder, day)."""
+    for week in sorted(p for p in Path(rendered).iterdir() if p.is_dir()):
+        for day in json.loads((week / "posts.json").read_text()):
+            if not all(state.done(f"{week.name}/{i['file']}") for i in day["images"]):
+                return week, day
+    return None
+
+
+def wait_until_ready(container):
+    for _ in range(30):
+        status = graph("GET", container, fields="status_code")["status_code"]
+        if status != "IN_PROGRESS":
+            return status
+        time.sleep(float(os.environ.get("POLL_SECONDS", 3)))
+    return status
+
+
+def publish(state, key, image, caption, url, check):
+    entry = state.data.get(key, {})
+    status = wait_until_ready(entry["container"]) if "container" in entry else None
+
+    # EXPIRED and ERROR mean that Instagram never published the container.
+    if status in (None, "EXPIRED", "ERROR"):
+        params = ({"media_type": "STORIES"} if "_story" in key else {"caption": caption, "alt_text": image["alt"]})
+        container = graph("POST", f"{ACCOUNT}/media", image_url=url, **params)["id"]
+        if not check:
+            state.data[key] = {"container": container}
+            state.push(f"prepare {key}")
+        status = wait_until_ready(container)
+    if status not in ("FINISHED", "PUBLISHED"):
+        sys.exit(f"::error::{key}: container is {status}")
+    if check:
+        return print(f"::notice::{key}: accepted by Instagram, not published by this check")
+    if status == "FINISHED":
+        graph("POST", f"{ACCOUNT}/media_publish", creation_id=state.data[key]["container"])
+    state.data[key]["published"] = datetime.datetime.now(ZONE).isoformat(timespec="seconds")
+    state.push(f"publish {key}")
+    print(f"::notice::published {key}")
+
+
+def main(rendered, folder, check=False):
+    state, now = State(folder), datetime.datetime.now(ZONE)
+    scheduled = os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+    if scheduled and now.hour < HOUR:
+        return print(f"Too early: it is {now:%H:%M} in Berlin")
+    found = next_day(rendered, state)
+    if not found:
+        sys.exit("::error::No content left to publish. Add a new week to tools/social/content.")
+    week, day = found
+    keys = [f"{week.name}/{i['file']}" for i in day["images"]]
+    started = any(k in state.data for k in keys)
+    today = any(e.get("published", "").startswith(f"{now:%Y-%m-%d}") for e in state.data.values())
+    if scheduled and today and not started:
+        return print("Already published today")
+
+    (state.folder / "media" / week.name).mkdir(parents=True, exist_ok=True)
+    for image in day["images"]:
+        shutil.copy(week / image["file"], state.folder / "media" / week.name)
+    state.push(f"add images for {week.name} day {day['day']}")
+    # Pinned to a commit, so a cached or changed file can never be served.
+    base = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{state.git('rev-parse', 'HEAD')}/media"
+    for key, image in zip(keys, day["images"]):
+        if not state.done(key):
+            publish(state, key, image, day["caption"], f"{base}/{key}", check)
+
+
+if __name__ == "__main__":
+    arguments = [a for a in sys.argv[1:] if a != "--check"]
+    main(*arguments, check="--check" in sys.argv)

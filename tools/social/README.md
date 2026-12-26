@@ -1,7 +1,7 @@
 # Social media posts
 
 Draws Instagram posts (1080×1350) and stories (1080×1920) from a content file.
-It does not publish anything.
+`publish.py` puts them on Instagram.
 
 ```sh
 pip install -r tools/social/requirements.txt
@@ -17,3 +17,19 @@ Open `preview.html` in the output folder to review the images and captions.
 - The answer to each puzzle becomes a story on the following day.
 - Chess pieces: see `apps/chess/assets/pieces/LICENSE.txt`. Font: Bricolage
   Grotesque, SIL Open Font License, see `fonts/LICENSE.txt`.
+
+## Publishing
+
+`.github/workflows/social-post.yml` publishes one day of content every day at
+18:07 Berlin time, in order, from `content/week*.json`.
+
+- **Switch:** scheduled runs do nothing until the repository variable
+  `SOCIAL_ENABLED` is `true`. Any other value pauses them.
+- **By hand:** Actions → Instagram post → Run workflow. `check` sends the images
+  to Instagram without posting; `publish` posts the next day right away.
+- **State:** the `social` branch holds the images and `published.json`. Deleting
+  it starts again from day 1.
+- **Failures** are emailed, including the day the content runs out. The next run
+  resumes where the last one stopped.
+- **Token:** secret `INSTAGRAM_ACCESS_TOKEN`, a Facebook token for
+  graph.facebook.com with `instagram_basic` and `instagram_content_publish`.

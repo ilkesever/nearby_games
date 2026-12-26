@@ -1,0 +1,95 @@
+name: Instagram post
+
+on:
+  schedule:
+    # 18:07 Berlin in summer and in winter. publish.py skips the run that comes
+    # too early, and the one that finds today's post already out.
+    - cron: "7 16 * * *"
+    - cron: "7 17 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check: test without posting. publish: post the next day now."
+        type: choice
+        options: [check, publish]
+        default: check
+
+permissions: {}
+
+concurrency:
+  group: social-post
+
+jobs:
+  post:
+    # Scheduled runs stay off until the repository variable SOCIAL_ENABLED is "true".
+    if: github.event_name == 'workflow_dispatch' || vars.SOCIAL_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # images and published.json on the `social` branch
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # No secrets here: this step runs third-party packages.
+      - name: Draw images
+        run: |
+          pip install --quiet -r tools/social/requirements.txt
+          playwright install --with-deps chromium > /dev/null
+          for file in tools/social/content/week*.json; do
+            python tools/social/render.py "$file" "$RUNNER_TEMP/rendered/$(basename "$file" .json)"
+          done
+
+      - name: Publish
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          CHECK: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'publish' && '--check' || '' }}
+        run: |
+          state="$RUNNER_TEMP/state"
+          git init --quiet --initial-branch=social "$state"
+          cd "$state"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          # Only a missing branch may start empty. Any other failure must stop
+          # the run, or everything would be posted again.
+          if [ -n "$(git ls-remote --heads origin social)" ]; then
+            git fetch --quiet --depth=1 origin social
+            git reset --quiet --hard FETCH_HEAD
+          fi
+          python "$GITHUB_WORKSPACE/tools/social/publish.py" "$RUNNER_TEMP/rendered" "$state" $CHECK
+
+      - name: Email on failure
+        if: failure()
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os, smtplib
+          from email.message import EmailMessage
+          me, env = os.environ["GMAIL_ADDRESS"].strip(), os.environ
+          mail = EmailMessage()
+          mail["Subject"], mail["From"], mail["To"] = "Instagram paylaşımı başarısız", me, me
+          mail.set_content("Bugünkü paylaşım tamamlanamadı. Ayrıntılar:\n"
+                           f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}")
+          with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
+              smtp.login(me, env["GMAIL_APP_PASSWORD"].replace(" ", "").strip())
+              smtp.send_message(mail)
+          PY
+
+  # GitHub pauses schedules in public repos after 60 days without activity.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/social-post.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

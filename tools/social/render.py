@@ -279,6 +279,9 @@ def main(source, out):
         if len(re.findall(r"#\w+", day["caption"])) > 5:
             raise ValueError(f"day {day['day']}: more than 5 hashtags")
 
+    if "answer" in days[-1]:
+        raise ValueError("the last day cannot be a puzzle: its answer would never be shown")
+
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     items = []
