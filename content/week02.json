@@ -1,0 +1,160 @@
+[
+  {
+    "kind": "chess",
+    "game": "chess",
+    "headline": "Mate in 1.",
+    "sub": "White to move.",
+    "fen": "4r1k1/1p1b1p2/p5qQ/3p2RN/3P2p1/N5P1/PP6/6K1 w - - 0 1",
+    "line": [
+      "Nf6#"
+    ],
+    "answer": "Nf6 mate.",
+    "answer_sub": "The king has nowhere to go, and nothing can take the knight.",
+    "alt": "Chess puzzle. White: king g1; queen h6; rook g5; knight a3, h5; pawn a2, b2, g3, d4. Black: king g8; queen g6; rook e8; bishop d7; pawn g4, d5, a6, b7, f7. White to move and mate in 1.",
+    "day": 1,
+    "caption": "Looks easy, which is exactly what your friend is hoping you'll think. Take a proper look before you announce anything.\n\nAnswer in tomorrow's story.\n\n#chess #chesspuzzle #chesstactics #boardgames"
+  },
+  {
+    "kind": "backgammon",
+    "game": "backgammon",
+    "headline": "You roll 6-1.",
+    "sub": "Black opened with 5-2. White to play. What's your move?",
+    "position": {
+      "white": {
+        "24": 2,
+        "13": 5,
+        "8": 3,
+        "6": 5
+      },
+      "black": {
+        "1": 1,
+        "12": 4,
+        "17": 4,
+        "19": 5,
+        "3": 1
+      }
+    },
+    "opened": [
+      5,
+      2
+    ],
+    "dice": [
+      6,
+      1
+    ],
+    "play": [
+      [
+        13,
+        7
+      ],
+      [
+        8,
+        7
+      ]
+    ],
+    "answer": "13/7, 8/7.",
+    "answer_sub": "It makes your bar point and starts a wall in front of Black.",
+    "alt": "Backgammon board early in the game. Black opened with 5-2. The dice show 6-1. White to play.",
+    "day": 2,
+    "caption": "Everyone at the table has an opinion on this sort of opening. Let's hear yours, and try to sound sure of it.\n\nAnswer in tomorrow's story.\n\n#backgammon #tavla #backgammonstrategy #boardgames"
+  },
+  {
+    "kind": "moment",
+    "headline": "Nobody picks up<br>the dice.",
+    "sub": "They never roll off the table either.",
+    "game": "backgammon",
+    "art": [
+      "die:4",
+      "die:5"
+    ],
+    "caption": "No crawling under the sofa, no arguing that the last one didn't count. You'll have to find something else to blame. Just roll and play.\n\n#chess #backgammon #checkers #boardgames",
+    "alt": "Nobody picks up the dice. They never roll off the table either.",
+    "day": 3
+  },
+  {
+    "kind": "checkers",
+    "game": "checkers",
+    "headline": "Which man jumps?",
+    "sub": "Four white men have a capture. Only one is legal.",
+    "white": [
+      25,
+      35,
+      38,
+      41,
+      42,
+      46,
+      48
+    ],
+    "black": [
+      10,
+      13,
+      16,
+      29,
+      30,
+      36,
+      37,
+      39
+    ],
+    "takes": 3,
+    "answer": "This one takes three.",
+    "answer_sub": "In international draughts you must play the longest capture.",
+    "alt": "International draughts puzzle on a 10 by 10 board. White men on 25, 35, 38, 41, 42, 46, 48. Black men on 10, 13, 16, 29, 30, 36, 37, 39. White to move.",
+    "day": 4,
+    "caption": "Plenty of enthusiasm on the board, but the rules are only letting one of them through. Can you tell who?\n\nAnswer in tomorrow's story.\n\n#checkers #draughts #dama #boardgames"
+  },
+  {
+    "kind": "chess",
+    "game": "chess",
+    "headline": "Mate in 2.",
+    "sub": "White to move.",
+    "fen": "rnb4k/pp1r4/6Q1/2bp2pp/3q4/P2B1P1N/2PN2PP/R3RK2 w - - 0 1",
+    "line": [
+      "Re8+",
+      "Bf8",
+      "Rxf8#"
+    ],
+    "answer": "Re8+ Bf8, Rxf8 mate.",
+    "answer_sub": "Black has only one legal reply, and it runs into mate.",
+    "alt": "Chess puzzle. White: king f1; queen g6; rook a1, e1; bishop d3; knight d2, h3; pawn c2, g2, h2, a3, f3. Black: king h8; queen d4; rook d7, a8; bishop c5, c8; knight b8; pawn d5, g5, h5, a7, b7. White to move and mate in 2.",
+    "day": 5,
+    "caption": "Thinking ahead is required, sorry. Picture the reply before you get too pleased with your first idea.\n\nAnswer in tomorrow's story.\n\n#chess #chesspuzzle #chesstactics #boardgames"
+  },
+  {
+    "kind": "chess",
+    "game": "chess",
+    "headline": "Mate in 1.",
+    "sub": "White to move.",
+    "fen": "r7/6Q1/2pk2p1/pp1p1p2/P7/8/1P3KP1/4R2r w - - 0 1",
+    "line": [
+      "Qe7#"
+    ],
+    "answer": "Qe7 mate.",
+    "answer_sub": "The king has nowhere to go, and nothing can take the queen.",
+    "alt": "Chess puzzle. White: king f2; queen g7; rook e1; pawn b2, g2, a4. Black: king d6; rook h1, a8; pawn a5, b5, d5, f5, c6, g6. White to move and mate in 1.",
+    "day": 6,
+    "caption": "A quick one for the person who says they don't need long. We'll be politely watching the clock.\n\nAnswer in tomorrow's story.\n\n#chess #chesspuzzle #chesstactics #boardgames"
+  },
+  {
+    "kind": "pick",
+    "game": "backgammon",
+    "headline": "Best place<br>for a game?",
+    "sub": "Pick your table.",
+    "options": [
+      [
+        "Café",
+        "man:black"
+      ],
+      [
+        "Train",
+        "man:white"
+      ],
+      [
+        "Couch",
+        "die:4"
+      ]
+    ],
+    "caption": "Same game, different table, and somehow you're a genius at only one of them. Which of the three gets your best play?\n\n#chess #backgammon #checkers #boardgames",
+    "alt": "Best place for a game? Pick your table. Options: Café, Train, Couch.",
+    "day": 7
+  }
+]
