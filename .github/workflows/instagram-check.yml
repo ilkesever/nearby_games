@@ -26,6 +26,14 @@ jobs:
           if not token:
               sys.exit("::error::MISSING: secret INSTAGRAM_ACCESS_TOKEN is not set")
 
+          # Describes the kind of value without revealing any of it.
+          kind = ("Instagram token" if token.startswith("IG") else "Facebook token" if token.startswith("EAA")
+                  else "app ID or number" if token.isdigit()
+                  else "app secret" if len(token) == 32 else "not a known token format")
+          clean = token.isascii() and token.isalnum()
+          print(f"::notice::value looks like: {kind}; {'over' if len(token) > 100 else 'under'} 100 characters; "
+                f"{'no' if clean else 'has'} unexpected characters")
+
           def get(path, fields):
               query = urllib.parse.urlencode({"fields": fields, "access_token": token})
               try:
@@ -33,7 +41,8 @@ jobs:
                       return json.load(r)
               except urllib.error.HTTPError as e:
                   try:
-                      code = json.load(e).get("error", {}).get("code")
+                      error = json.load(e).get("error", {})
+                      code = f"{error.get('code')}/{error.get('error_subcode')}"
                   except ValueError:
                       code = None
                   sys.exit(f"::error::REFUSED: {path.split('/')[-1]} HTTP {e.code}, Instagram error code {code}")
