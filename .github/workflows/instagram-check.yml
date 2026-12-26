@@ -20,7 +20,7 @@ jobs:
           TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
         run: |
           python3 - <<'PY'
-          import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+          import json, os, sys, urllib.error, urllib.parse, urllib.request
 
           token = os.environ["TOKEN"].strip()
           if not token:
@@ -52,11 +52,10 @@ jobs:
           get(f"{account}/content_publishing_limit", fields="quota_usage")
           print("::notice::publishing limit: readable")
 
-          info = get("debug_token", input_token=token).get("data", {})
-          def when(key):
-              t = info.get(key)
-              return time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(t)) if t else "never" if t == 0 else "not given"
-          print(f"::notice::token type: {info.get('type')}; expires: {when('expires_at')}; "
-                f"data access expires: {when('data_access_expires_at')}")
-          print("::notice::permissions:", ", ".join(info.get("scopes", [])))
+          # Not every token type can list its permissions, so this may not fail the check.
+          try:
+              granted = [p["permission"] for p in get("me/permissions")["data"] if p["status"] == "granted"]
+              print("::notice::permissions:", ", ".join(granted))
+          except (SystemExit, KeyError):
+              print("::warning::permissions: this token cannot list them")
           PY
