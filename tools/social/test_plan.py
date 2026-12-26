@@ -42,7 +42,14 @@ class PlanTest(unittest.TestCase):
         self.assertEqual([d["caption"] for d in days[1:]], built_in[1:])
         for junk in ("", "no json", "{broken"):
             plan.add_captions(days, junk)
-        self.assertNotIn("answer", json.dumps(plan.brief(days)).replace("answers", ""))
+
+    def test_claude_never_sees_a_solution(self):
+        for seed in range(20):
+            days = plan.new_week([], random.Random(seed))
+            for day, told in zip(days, plan.brief(days)):
+                if "answer" in day:
+                    self.assertEqual(set(told), {"day", "type", "game", "headline", "sub"})
+                    self.assertNotIn(day["answer"], json.dumps(told))
 
     def test_days_left(self):
         with tempfile.TemporaryDirectory() as state:
