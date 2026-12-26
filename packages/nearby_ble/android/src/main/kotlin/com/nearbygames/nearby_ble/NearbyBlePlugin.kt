@@ -38,6 +38,7 @@ class NearbyBlePlugin : FlutterPlugin, MethodCallHandler, EventChannel.StreamHan
     companion object {
         private const val TAG = "NearbyBLE"
         private const val PERMISSION_REQUEST_CODE = 9001
+        private const val MAX_SERVICE_DATA_BYTES = 13
 
         // Must match iOS UUIDs exactly for cross-platform compatibility
         val SERVICE_UUID: UUID = UUID.fromString("A1B2C3D4-E5F6-7890-ABCD-EF1234567890")
@@ -143,6 +144,7 @@ class NearbyBlePlugin : FlutterPlugin, MethodCallHandler, EventChannel.StreamHan
     override fun onDetachedFromActivityForConfigChanges() { activity = null }
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
         activity = binding.activity
+        binding.addRequestPermissionsResultListener(this)
     }
     override fun onDetachedFromActivity() { activity = null }
 
@@ -310,10 +312,7 @@ class NearbyBlePlugin : FlutterPlugin, MethodCallHandler, EventChannel.StreamHan
             .build()
 
         val scanResponse = AdvertiseData.Builder()
-            .addServiceData(
-                ParcelUuid(SERVICE_UUID),
-                "$gameType|$localPlayerName".toByteArray(StandardCharsets.UTF_8)
-            )
+            .addServiceData(ParcelUuid(SERVICE_UUID), advertisedGameInfo())
             .build()
 
         bluetoothLeAdvertiser?.startAdvertising(settings, data, scanResponse, advertiseCallback)
@@ -330,6 +329,29 @@ class NearbyBlePlugin : FlutterPlugin, MethodCallHandler, EventChannel.StreamHan
         subscribedDevices.clear()
         connectedCentralDevice = null
         result.success(null)
+    }
+
+    // A 31-byte scan response minus the 128-bit service-data header (18 bytes) leaves 13
+    // for "gameType|name"; longer payloads fail with ADVERTISE_FAILED_DATA_TOO_LARGE.
+    // Joiners read the full name from playerInfoChar after connecting.
+    private fun advertisedGameInfo(): ByteArray {
+        val prefix = "$gameType|".toByteArray(StandardCharsets.UTF_8)
+        val budget = MAX_SERVICE_DATA_BYTES - prefix.size
+        val name = StringBuilder()
+        var used = 0
+        var i = 0
+        while (i < localPlayerName.length) {
+            val cp = localPlayerName.codePointAt(i)
+            val chunk = String(Character.toChars(cp))
+            val size = chunk.toByteArray(StandardCharsets.UTF_8).size
+            if (used + size > budget) break
+            name.append(chunk)
+            used += size
+            i += Character.charCount(cp)
+        }
+        // iOS treats "gameType|" with an empty name as not-a-game, so never send it empty.
+        if (name.isEmpty()) name.append("?")
+        return prefix + name.toString().toByteArray(StandardCharsets.UTF_8)
     }
 
     private val advertiseCallback = object : AdvertiseCallback() {

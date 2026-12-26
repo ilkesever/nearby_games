@@ -1,0 +1,2 @@
+• Memperbaiki aplikasi yang macet di "Menginisialisasi Bluetooth"
+• Perangkat iPhone dan Android kini dapat saling menemukan dan bermain bersama

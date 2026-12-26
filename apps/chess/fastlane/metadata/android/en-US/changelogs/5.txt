@@ -1,0 +1,2 @@
+• Fixed the app getting stuck on "Initializing Bluetooth"
+• iPhone and Android devices can now find each other and play together
