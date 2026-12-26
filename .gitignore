@@ -81,3 +81,6 @@ app.*.map.json
 # Playwright MCP debug artifacts
 /.playwright-mcp/
 /*.png
+
+# App Store Connect API keys
+*.p8
