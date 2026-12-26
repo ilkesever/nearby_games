@@ -101,14 +101,23 @@ def check_checkers(puzzle):
 
 # --- Backgammon --------------------------------------------------------------
 
+def bg_position(puzzle):
+    """The position before the play. JSON turns the point numbers into strings."""
+    position = puzzle.get("position", BG_START)
+    return {side: {int(p): n for p, n in position[side].items()} for side in ("white", "black")}
+
+
 def check_backgammon(puzzle):
-    """The play must be legal from the opening position. Which play is best is
-    opening theory, so it is reviewed by hand and not checked here."""
-    white, black = dict(BG_START["white"]), BG_START["black"]
+    """The play must be legal. Whether it is the best one is judged when the pool
+    is built (pools/build_backgammon.py), not here."""
+    position = bg_position(puzzle)
+    white, black = position["white"], position["black"]
+    if sum(white.values()) != 15 or sum(black.values()) != 15 or set(white) & set(black):
+        raise ValueError("impossible position")
     if sorted(a - b for a, b in puzzle["play"]) != sorted(puzzle["dice"]):
         raise ValueError("the play does not use exactly these dice")
     for a, b in puzzle["play"]:
-        if not white.get(a) or black.get(b, 0) > 1:
+        if not white.get(a) or black.get(b, 0):
             raise ValueError(f"illegal move {a}/{b}")
         white[a] -= 1
         white[b] = white.get(b, 0) + 1

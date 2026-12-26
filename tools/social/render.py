@@ -160,7 +160,7 @@ def die(value, size=150):
 def text(day, answer=False):
     title, sub = (day["answer"], day["answer_sub"]) if answer else (day["headline"], day["sub"])
     longest = max(len(line) for line in title.split("<br>"))
-    size = 128 if longest <= 11 else 100 if longest <= 18 else 84
+    size = 128 if longest <= 11 else 100 if longest <= 18 else 84 if longest <= 21 else 70
     return f'<header><h1 style="font-size:{size}px">{title}</h1><p>{sub}</p></header>'
 
 
@@ -177,7 +177,7 @@ def puzzle(day, story, answer):
         path, taken = rules.check_checkers(day) if answer else ((), ())
         art = checkers_board(day["white"], day["black"], path, taken)
     else:
-        position = rules.check_backgammon(day) if answer else rules.BG_START
+        position = rules.check_backgammon(day) if answer else rules.bg_position(day)
         art = backgammon_board(position, day["play"] if answer else ())
         dice = '<div class="dice">' + "".join(die(d) for d in day["dice"]) + "</div>"
     foot = "" if not story else "<footer>Nearby Games</footer>" if answer else "<footer>Answer tomorrow</footer>"
@@ -199,13 +199,27 @@ def flight(day):
     return text(day) + f'<ul class="settings">{rows}</ul>'
 
 
+def drawing(name):
+    """'piece:wN', 'die:6' or 'man:white'."""
+    kind, which = name.split(":")
+    if kind == "piece":
+        return f'<img src="{uri(PIECES / (which + ".svg"), "image/svg+xml")}">'
+    if kind == "die":
+        return die(int(which)).replace("<svg", '<svg class="die"')
+    return svg(330, 330, man(165, 165, 150, which == "white"))
+
+
 def pick(day):
-    knight = f'<img src="{uri(PIECES / "wN.svg", "image/svg+xml")}">'
-    stack = svg(330, 330, man(165, 165, 150, True))
-    return text(day) + ('<div class="picks">'
-        f'<div style="background:#b58863;color:#2b1a17"><b>Chess</b>{knight}</div>'
-        f'<div style="background:#3e2723;color:#fff4e6"><b>Backgammon</b><span>{die(5, 190)}</span></div>'
-        f'<div style="background:#f0d9b5;color:#33190a"><b>Checkers</b>{stack}</div></div>')
+    """One coloured band per option."""
+    colours = [("#b58863", "#2b1a17"), ("#3e2723", "#fff4e6"), ("#f0d9b5", "#33190a")]
+    bands = "".join(f'<div style="background:{bg};color:{ink}"><b>{label}</b>{drawing(art)}</div>'
+                    for (label, art), (bg, ink) in zip(day["options"], colours))
+    return text(day) + f'<div class="picks">{bands}</div>'
+
+
+def moment(day):
+    """A short thought over one or two very large pieces."""
+    return text(day) + f'<div class="scene n{len(day["art"])}">{"".join(drawing(a) for a in day["art"])}</div>'
 
 
 CSS = """
@@ -238,7 +252,15 @@ footer{font-size:42px;font-weight:700;color:var(--accent);padding:36px 56px 0}
 .picks{flex:1;margin-top:48px;display:flex;flex-direction:column}
 .picks>div{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 56px;font-size:116px;letter-spacing:-.035em;overflow:hidden}
 .picks b{font-weight:800}.picks img,.picks>div>svg{width:260px;height:260px}
-.picks span{padding-right:35px}.picks span svg{transform:rotate(10deg)}
+.picks .die{width:190px!important;height:190px!important;margin-right:35px;transform:rotate(10deg)}
+.scene{flex:1;position:relative;overflow:hidden}
+.scene>*{position:absolute!important;width:900px!important;height:900px!important;left:90px;top:60px}
+.scene .die{width:640px!important;height:640px!important;left:220px;top:130px;transform:rotate(-8deg)}
+.n2>*{width:660px!important;height:660px!important}
+.n2>:first-child{left:-40px;top:60px;transform:rotate(-6deg)}.n2>:last-child{left:470px;top:250px;transform:rotate(7deg)}
+.n2 .die{width:430px!important;height:430px!important}
+.n2 .die:first-child{left:80px;top:120px}.n2 .die:last-child{left:560px;top:320px}
+.story .scene{margin-top:60px}
 .story .picks{margin-bottom:340px}
 .story .settings{margin:110px 56px}
 .story .phones .phone{margin-top:60px}
@@ -248,7 +270,7 @@ footer{font-size:42px;font-weight:700;color:var(--accent);padding:36px 56px 0}
 def page_html(day, story, answer=False):
     size = STORY if story else POST
     bg, ink, accent = THEMES[day["game"]]
-    layouts = {"launch": launch, "flight": flight, "pick": pick}
+    layouts = {"launch": launch, "flight": flight, "pick": pick, "moment": moment}
     body = layouts[day["kind"]](day) if day["kind"] in layouts else puzzle(day, story, answer)
     css = CSS % uri(HERE / "fonts/bricolage-grotesque-latin-wght-normal.woff2", "font/woff2")
     return (f'<!doctype html><meta charset="utf-8"><style>{css}</style><body class="{"story" if story else ""}" '

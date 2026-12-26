@@ -57,6 +57,7 @@
     "day": 7, "kind": "pick", "game": "backgammon",
     "headline": "You can only<br>keep one.",
     "sub": "Which one stays?",
+    "options": [["Chess", "piece:wN"], ["Backgammon", "die:5"], ["Checkers", "man:white"]],
     "caption": "One game for the rest of your life. The other two are gone.\n\nChess, backgammon or checkers? Tell us below, and tag the person you'd play it with.\n\n#chess #backgammon #checkers #boardgames",
     "alt": "Three panels labelled Chess, Backgammon and Checkers, each showing its pieces."
   }

@@ -1,0 +1,16 @@
+[
+  {"headline": "Touch it,<br>move it?", "sub": "House rules, please.", "options": [["Always", "piece:wR"], ["Never", "piece:bR"]], "caption": "You touch the rook, then you see it. Do you have to move it?\n\nTell us your house rule, and who made it up."},
+  {"headline": "White or black?", "sub": "You get to choose.", "options": [["White", "piece:wK"], ["Black", "piece:bK"]], "caption": "White moves first. Black gets to answer. Which side do you take when nobody is counting?"},
+  {"headline": "Skill or luck?", "sub": "Backgammon, one long evening.", "options": [["Skill", "man:white"], ["Luck", "die:6"]], "caption": "You lost the last game. Was it the dice, or was it you?\n\nAnswer honestly. We won't tell."},
+  {"headline": "Knight or<br>bishop?", "sub": "You can only keep one.", "options": [["Knight", "piece:wN"], ["Bishop", "piece:wB"]], "caption": "Same three points on paper, very different friends. Which one stays on your board?"},
+  {"headline": "Who gets<br>the rematch?", "sub": "It's one game all.", "options": [["Right now", "die:5"], ["Tomorrow", "die:2"]], "caption": "One game each and it's late. Do you play the decider now or sleep on it?\n\nTag the person who always wants one more."},
+  {"headline": "Beat a friend.<br>Then what?", "sub": "Be honest.", "options": [["Stay humble", "piece:wP"], ["Never stop", "piece:wQ"]], "caption": "You finally beat them. How long do they hear about it?\n\nTag the friend who would never let it go."},
+  {"headline": "Best place<br>for a game?", "sub": "Pick your table.", "options": [["Café", "man:black"], ["Train", "man:white"], ["Couch", "die:4"]], "caption": "Same game, three tables. Where do you play your best?"},
+  {"headline": "Take back<br>that move?", "sub": "They asked nicely.", "options": [["Sure", "piece:bP"], ["No chance", "piece:bK"]], "caption": "They let go of the piece, then they saw it. Do you let them take it back?"},
+  {"headline": "Fast or slow?", "sub": "How do you think?", "options": [["Fast", "piece:wB"], ["Slow", "piece:wR"]], "caption": "Some of us move in two seconds. Some of us need a snack first. Which one are you?"},
+  {"headline": "Who taught you<br>to play?", "sub": "We'd love to know.", "options": [["Family", "piece:wK"], ["Friends", "piece:wN"], ["Myself", "piece:wP"]], "caption": "Somebody showed you how the pieces move. Who was it, and can you beat them now?"},
+  {"headline": "Attack or<br>defend?", "sub": "First instinct.", "options": [["Attack", "piece:wQ"], ["Defend", "piece:bR"]], "caption": "New game, empty head. Do you go straight for the king or build the walls first?"},
+  {"headline": "Loser does<br>the dishes?", "sub": "What do you play for?", "options": [["Dishes", "die:1"], ["Pride", "die:6"]], "caption": "Every game needs stakes. What does the loser do at your place?"},
+  {"headline": "One game,<br>all weekend.", "sub": "Which one?", "options": [["Chess", "piece:wN"], ["Backgammon", "die:5"], ["Checkers", "man:white"]], "caption": "Rain until Sunday night and one board to share. Which game is it?"},
+  {"headline": "Doubles at the<br>perfect time?", "sub": "What do you say out loud?", "options": [["Sorry", "die:3"], ["Not sorry", "die:3"]], "caption": "You needed exactly that double and you rolled it. Do you apologise?"}
+]

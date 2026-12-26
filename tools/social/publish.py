@@ -114,7 +114,7 @@ def main(rendered, folder, check=False):
         return print(f"Too early: it is {now:%H:%M} in Berlin")
     found = next_day(rendered, state)
     if not found:
-        sys.exit("::error::No content left to publish. Add a new week to tools/social/content.")
+        sys.exit("::error::No content left to publish. Run the Instagram week planner.")
     week, day = found
     keys = [f"{week.name}/{i['file']}" for i in day["images"]]
     started = any(k in state.data for k in keys)

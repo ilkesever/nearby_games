@@ -1,0 +1,107 @@
+name: Instagram week planner
+
+# Every morning: if 3 days of content or fewer are left, prepares the next week,
+# saves it on the `social` branch and emails a preview.
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: social-post
+
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch' || vars.SOCIAL_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # the new week, on the `social` branch
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # No secrets here: this step runs third-party packages.
+      - name: Draft
+        id: draft
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+        run: |
+          git clone --quiet --depth=1 --branch social "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/public"
+          pip install --quiet -r tools/social/requirements.txt
+          python tools/social/plan.py new "$RUNNER_TEMP/public" "$RUNNER_TEMP/draft" $FORCE
+          week="$(cd "$RUNNER_TEMP" && ls draft 2>/dev/null | grep '^week' || true)"
+          echo "week=${week%.json}" >> "$GITHUB_OUTPUT"
+
+      # Claude gets the headlines only: no solutions, no tools, no other secrets.
+      # If this fails, plan.py keeps the built-in captions.
+      - name: Write captions
+        if: steps.draft.outputs.week != ''
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          npm install --silent --global @anthropic-ai/claude-code
+          prompt="$(cat tools/social/prompt.txt)"
+          mkdir "$RUNNER_TEMP/empty" && cd "$RUNNER_TEMP/empty"
+          claude -p "Write the seven captions." --model sonnet --tools "" \
+            --strict-mcp-config --no-session-persistence --system-prompt "$prompt" \
+            < "$RUNNER_TEMP/draft/brief.json" > "$RUNNER_TEMP/answer.txt" 2>/dev/null
+
+      - name: Check and draw
+        if: steps.draft.outputs.week != ''
+        env:
+          WEEK: ${{ steps.draft.outputs.week }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/content"
+          python tools/social/plan.py captions "$RUNNER_TEMP/draft/$WEEK.json" "$RUNNER_TEMP/answer.txt" "$RUNNER_TEMP/content/$WEEK.json"
+          playwright install --with-deps chromium > /dev/null
+          python tools/social/render.py "$RUNNER_TEMP/content/$WEEK.json" "$RUNNER_TEMP/rendered"
+
+      - name: Save
+        if: steps.draft.outputs.week != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEEK: ${{ steps.draft.outputs.week }}
+        run: |
+          tools/social/open_state.sh "$RUNNER_TEMP/state"
+          cd "$RUNNER_TEMP/state"
+          mkdir -p content
+          cp "$RUNNER_TEMP/content/$WEEK.json" content/
+          git add content
+          git commit --quiet -m "plan $WEEK"
+          git push --quiet origin HEAD:refs/heads/social
+          echo "::notice::saved $WEEK"
+
+      - name: Email preview
+        if: steps.draft.outputs.week != ''
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          WEEK: ${{ steps.draft.outputs.week }}
+        run: python tools/social/mail.py week "$RUNNER_TEMP/content/$WEEK.json" "$RUNNER_TEMP/rendered"
+
+      - name: Email on failure
+        if: failure()
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python tools/social/mail.py failed "Yeni Instagram haftası hazırlanamadı"
+
+  # GitHub pauses schedules in public repos after 60 days without activity.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/social-week.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
