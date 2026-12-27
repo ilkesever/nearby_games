@@ -4,7 +4,6 @@ import 'package:game_framework/game_framework.dart';
 import '../game/backgammon_engine.dart';
 import '../game/backgammon_move.dart';
 import '../game/backgammon_state.dart';
-import '../services/rating_service.dart';
 import '../src/l10n/app_localizations.dart';
 import 'backgammon_board_widget.dart';
 
@@ -41,7 +40,7 @@ class _LocalGameScreenState extends State<LocalGameScreen> {
       _lastMove = move;
     });
     if (_state.isGameOver) {
-      _afterGame();
+      AfterGame.onGameCompleted(context, stillOver: () => _state.isGameOver);
       final winner = _state.winner!;
       final points = _pointsForWin(_state.winType);
       setState(() {
@@ -84,16 +83,6 @@ class _LocalGameScreenState extends State<LocalGameScreen> {
       _lastMove = null;
       _moveHistory.clear();
     });
-  }
-
-  Future<void> _afterGame() async {
-    final ratingAsked = await RatingService().recordGameCompleted();
-    if (!mounted) return;
-    await FollowInvite.onGameCompleted(
-      context,
-      busy: ratingAsked,
-      stillOver: () => _state.isGameOver,
-    );
   }
 
   @override

@@ -5,7 +5,6 @@ import 'package:nearby_ble/nearby_ble.dart';
 import '../game/checkers_engine.dart';
 import '../game/checkers_move.dart';
 import '../game/checkers_state.dart';
-import '../services/rating_service.dart';
 import '../src/l10n/app_localizations.dart';
 import 'checkers_board_widget.dart';
 
@@ -52,7 +51,7 @@ class _CheckersGameScreenState extends State<CheckersGameScreen> {
 
     _session.statusStream.listen((status) {
       if (status != GameSessionStatus.gameOver) return;
-      _afterGame();
+      if (mounted) AfterGame.onGameCompleted(context);
       final winner = _session.state.winnerIndex;
       if (winner != null && mounted) {
         setState(() {
@@ -78,12 +77,6 @@ class _CheckersGameScreenState extends State<CheckersGameScreen> {
           }
       }
     });
-  }
-
-  Future<void> _afterGame() async {
-    final ratingAsked = await RatingService().recordGameCompleted();
-    if (!mounted) return;
-    await FollowInvite.onGameCompleted(context, busy: ratingAsked);
   }
 
   @override

@@ -285,7 +285,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                FollowLink(color: Colors.brown[700]),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: [
+                    RateLink(
+                      appStoreId: '6761711382',
+                      playStoreId: 'com.nearbygames.backgammon',
+                      color: Colors.brown[700],
+                    ),
+                    FollowLink(color: Colors.brown[700]),
+                  ],
+                ),
               ],
             ),
           ),

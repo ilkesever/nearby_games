@@ -5,7 +5,6 @@ import 'package:nearby_ble/nearby_ble.dart';
 import '../game/backgammon_engine.dart';
 import '../game/backgammon_move.dart';
 import '../game/backgammon_state.dart';
-import '../services/rating_service.dart';
 import '../src/l10n/app_localizations.dart';
 import 'backgammon_board_widget.dart';
 
@@ -76,7 +75,7 @@ class _BackgammonGameScreenState extends State<BackgammonGameScreen> {
 
     _session.statusStream.listen((status) {
       if (status != GameSessionStatus.gameOver) return;
-      _afterGame();
+      if (mounted) AfterGame.onGameCompleted(context);
       final state = _session.state;
       final winner = state.winner;
       if (winner != null) {
@@ -105,12 +104,6 @@ class _BackgammonGameScreenState extends State<BackgammonGameScreen> {
           }
       }
     });
-  }
-
-  Future<void> _afterGame() async {
-    final ratingAsked = await RatingService().recordGameCompleted();
-    if (!mounted) return;
-    await FollowInvite.onGameCompleted(context, busy: ratingAsked);
   }
 
   @override

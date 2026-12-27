@@ -5,7 +5,6 @@ import 'package:nearby_ble/nearby_ble.dart';
 import '../game/chess_engine.dart';
 import '../game/chess_move.dart';
 import '../game/chess_state.dart';
-import '../services/rating_service.dart';
 import '../src/l10n/app_localizations.dart';
 import 'chess_board_widget.dart';
 
@@ -56,7 +55,7 @@ class _ChessGameScreenState extends State<ChessGameScreen> {
 
     _session.statusStream.listen((status) {
       if (status != GameSessionStatus.gameOver) return;
-      _afterGame();
+      if (mounted) AfterGame.onGameCompleted(context);
     });
 
     _session.errorStream.listen((event) {
@@ -72,12 +71,6 @@ class _ChessGameScreenState extends State<ChessGameScreen> {
           }
       }
     });
-  }
-
-  Future<void> _afterGame() async {
-    final ratingAsked = await RatingService().recordGameCompleted();
-    if (!mounted) return;
-    await FollowInvite.onGameCompleted(context, busy: ratingAsked);
   }
 
   @override

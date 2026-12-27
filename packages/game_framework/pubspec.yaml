@@ -15,6 +15,7 @@ dependencies:
   intl: ^0.20.2
   nearby_ble:
     path: ../nearby_ble
+  in_app_review: ^2.0.9
   shared_preferences: ^2.3.0
   url_launcher: ^6.3.1
 

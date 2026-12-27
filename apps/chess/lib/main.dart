@@ -296,7 +296,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                FollowLink(color: Colors.brown[700]),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: [
+                    RateLink(
+                      appStoreId: '6760141389',
+                      playStoreId: 'com.nearbygames.chess',
+                      color: Colors.brown[700],
+                    ),
+                    FollowLink(color: Colors.brown[700]),
+                  ],
+                ),
               ],
             ),
           ),
