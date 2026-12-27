@@ -1,2 +1,3 @@
-• Bluetooth bağlantısı daha güvenilir hale getirildi
-• iPhone ve Android cihazlar artık birbirini bulup birlikte oynayabiliyor
+• Instagram'daki bulmacalarımıza doğrudan ana ekrandan ulaşın
+• Uygulamaya tek dokunuşla puan verin
+• Ana ekran küçük telefonlara artık daha iyi sığıyor

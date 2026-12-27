@@ -1,2 +1,3 @@
-• Improved Bluetooth connection reliability
-• iPhone and Android devices can now find each other and play together
+• Find our puzzles on Instagram, right from the home screen
+• Rate the app with one tap
+• The home screen now fits small phones better

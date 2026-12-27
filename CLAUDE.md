@@ -19,9 +19,9 @@ Mono-repo with three apps and two shared packages:
 
 ```
 apps/
-  chess/       — chess_app v1.1.1+3, bundle: com.nearbygames.chess
-  backgammon/  — backgammon_app v1.0.2+3, bundle: com.nearbygames.backgammon
-  checkers/    — checkers_app v1.0.0+3, bundle: com.nearbygames.checkers
+  chess/       — chess_app v1.1.3+6, bundle: com.nearbygames.chess
+  backgammon/  — backgammon_app v1.0.5+7, bundle: com.nearbygames.backgammon
+  checkers/    — checkers_app v1.0.3+7, bundle: com.nearbygames.checkers
 packages/
   nearby_ble/      — custom BLE plugin (iOS ↔ Android, no internet)
   game_framework/  — shared game abstractions (engine, session, player, state)

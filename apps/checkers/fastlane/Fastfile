@@ -76,7 +76,6 @@ platform :ios do
     deliver(
       skip_binary_upload: true,
       skip_screenshots: true,
-      skip_app_version_update: true,  # Avoids review-detail fetch bug on new apps (fastlane < 2.232)
       force: true,
       precheck_include_in_app_purchases: false,
       metadata_path: "./fastlane/metadata/ios",
