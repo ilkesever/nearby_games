@@ -158,4 +158,4 @@ def record(page, steps, length, target):
                         "-r", str(FPS), "-c:v", "libx264", "-crf", "22", "-preset", "medium", "-g", "60",
                         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-t", str(length),
-                        "-movflags", "+faststart", target], check=True)
+                        "-movflags", "+faststart", target], check=True, stdin=subprocess.DEVNULL)

@@ -1,6 +1,5 @@
 [
   {"headline": "One phone<br>is enough.", "sub": "Play, turn it around, play.", "game": "checkers", "art": ["man:white", "man:black"], "caption": "Forgot the second phone? Pass and play works on one. You move, hand it over, and pretend you're not watching their face."},
-  {"headline": "iPhone, meet<br>Android.", "sub": "Same board, over Bluetooth.", "game": "chess", "art": ["piece:wK", "piece:bK"], "caption": "You don't have to agree on phones to play each other. iPhone and Android share the same board over Bluetooth."},
   {"headline": "No signal<br>on the trail.", "sub": "Still time for a game.", "game": "backgammon", "art": ["die:6", "die:4"], "caption": "Tent up, dinner on, zero bars. Two phones and Bluetooth is all the network you need."},
   {"headline": "The knight is<br>best in the middle.", "sub": "Eight moves there. Two in the corner.", "game": "chess", "art": ["piece:wN"], "caption": "A knight in the centre reaches eight squares. In the corner it reaches two. That's most of what \"develop your pieces\" means."},
   {"headline": "Any double:<br>1 in 6.", "sub": "It only feels rarer when you need one.", "game": "backgammon", "art": ["die:3", "die:3"], "caption": "Six of the 36 rolls are doubles, so you'll see one about every sixth turn. Your opponent will claim it's every second one."},
