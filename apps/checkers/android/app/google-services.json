@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "342171567340",
+    "project_id": "nearby-chess",
+    "storage_bucket": "nearby-chess.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:342171567340:android:c4097ba510e35af34f11c9",
+        "android_client_info": {
+          "package_name": "com.nearbygames.backgammon"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9iz-VeUcN8EiLDncFcqKU6LSl16LkZy8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:342171567340:android:7e536f794ab577a84f11c9",
+        "android_client_info": {
+          "package_name": "com.nearbygames.checkers"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9iz-VeUcN8EiLDncFcqKU6LSl16LkZy8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:342171567340:android:4c50fc7c7517279c4f11c9",
+        "android_client_info": {
+          "package_name": "com.nearbygames.chess"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9iz-VeUcN8EiLDncFcqKU6LSl16LkZy8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
