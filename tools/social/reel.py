@@ -113,10 +113,10 @@ def script(steps, squares, art):
 
 
 def moving(t, steps):
-    return any(s["at"] - 0.05 <= t <= s["at"] + SLIDE + 0.1 for s in steps)
+    return any(s["at"] - 0.05 <= t <= s["at"] + s.get("for", SLIDE) + 0.1 for s in steps)
 
 
-def sound(steps, length, path):
+def sound(steps, length, path, ticks):
     """A soft tick for each second and a wooden knock for each move."""
     out, noise = [0.0] * int(length * RATE), random.Random(0)
 
@@ -125,10 +125,12 @@ def sound(steps, length, path):
         for i in range(min(int(seconds * RATE), len(out) - first)):
             out[first + i] += wave_at(i / RATE)
 
-    for n in range(5):
+    for n in range(5 if ticks else 0):
         add(THINK[0] + n, 0.06, lambda t: 0.16 * math.sin(2 * math.pi * 1250 * t) * math.exp(-t * 90))
     for s in steps:
-        add(s["at"] + SLIDE, 0.16, lambda t: (0.55 * math.sin(2 * math.pi * 210 * t) * math.exp(-t * 45)
+        if not s.get("knock", True):
+            continue
+        add(s["at"] + s.get("for", SLIDE), 0.16, lambda t: (0.55 * math.sin(2 * math.pi * 210 * t) * math.exp(-t * 45)
                                               + 0.35 * noise.uniform(-1, 1) * math.exp(-t * 160)))
     with wave.open(str(path), "wb") as f:
         f.setnchannels(1)
@@ -137,7 +139,7 @@ def sound(steps, length, path):
         f.writeframes(array.array("h", (int(max(-1, min(1, v)) * 32000) for v in out)).tobytes())
 
 
-def record(page, steps, length, target):
+def record(page, steps, length, target, ticks=True):
     """Takes a picture only when something moves and holds it until the next one."""
     with tempfile.TemporaryDirectory() as temp:
         temp, listing, frame = Path(temp), [], 0
@@ -151,7 +153,7 @@ def record(page, steps, length, target):
         if played != len(steps):
             raise ValueError(f"{target}: only {played} of {len(steps)} moves were played")
         (temp / "list.txt").write_text("\n".join([*listing, listing[-2]]))
-        sound(steps, length, temp / "sound.wav")
+        sound(steps, length, temp / "sound.wav", ticks)
         # What Instagram asks for: H.264, 4:2:0, AAC, index at the front.
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", temp / "list.txt",
                         "-i", temp / "sound.wav", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
