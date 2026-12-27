@@ -37,7 +37,7 @@ class Fake(BaseHTTPRequestHandler):
         container = s.containers[form["creation_id"]]
         assert container["status"] == "FINISHED"
         container["status"] = "PUBLISHED"
-        s.posts.append(container["image_url"].rsplit("/", 1)[1])
+        s.posts.append((container.get("image_url") or container["video_url"]).rsplit("/", 1)[1])
         if s.fail == "after":  # published, but the answer got lost
             return self.reply(500, {"error": {"code": 2, "message": "lost"}})
         self.reply(200, {"id": "1"})
@@ -52,10 +52,10 @@ class PublishTest(unittest.TestCase):
         week.mkdir(parents=True)
         days = []
         for n in (1, 2):
-            files = [f"day{n:02}_post.jpg", f"day{n:02}_story.jpg"]
+            files = [f"day{n:02}_post.jpg", *(["day02_reel.mp4"] if n == 2 else []), f"day{n:02}_story.jpg"]
             for f in files:
                 (week / f).write_bytes(b"jpeg")
-            days.append({"day": n, "caption": f"caption {n}", "images": [{"file": f, "alt": "alt"} for f in files]})
+            days.append({"day": n, "caption": f"caption {n}", "images": [{"file": f, "alt": "alt", "caption": "reel caption"} for f in files]})
         (week / "posts.json").write_text(json.dumps(days))
         subprocess.run(["git", "init", "-q", "--bare", self.dir / "remote"], check=True)
         self.server = HTTPServer(("127.0.0.1", 0), Fake)
@@ -87,17 +87,33 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(self.run_job(), 0)
         self.assertEqual(self.server.posts, ["day01_post.jpg", "day01_story.jpg"])
         self.assertEqual(self.run_job(), 0)
-        self.assertEqual(len(self.server.posts), 4)
+        self.assertEqual(self.server.posts[2:], ["day02_post.jpg", "day02_story.jpg", "day02_reel.mp4"])
         self.assertEqual(self.run_job(), 1)
-        self.assertEqual(len(self.server.posts), 4)
+        self.assertEqual(len(self.server.posts), 5)
+        reel = self.server.containers["c4"]
+        self.assertEqual((reel["media_type"], reel["caption"]), ("REELS", "reel caption"))
+        self.assertTrue(reel["video_url"].endswith("/media/week01/day02_reel.mp4"))
         post, story = self.server.containers["c0"], self.server.containers["c1"]
         self.assertEqual((post["caption"], post["alt_text"]), ("caption 1", "alt"))
         self.assertEqual(story["media_type"], "STORIES")
         self.assertRegex(post["image_url"], r"^https://raw\.githubusercontent\.com/o/r/[0-9a-f]{40}/media/week01/day01_post\.jpg$")
 
+    def test_refused_reel_does_not_hold_up_later_days(self):
+        sys.path.insert(0, str(Path(SCRIPT).parent))
+        import publish
+        state = type("S", (), {})()
+        state.data = {f"week01/day01_{k}.jpg": {"published": "2026-01-01T18:00:00"} for k in ("post", "story")}
+        state.done = lambda key: "published" in state.data.get(key, {})
+        file = self.dir / "rendered/week01/posts.json"
+        days = json.loads(file.read_text())
+        days[0]["images"].append({"file": "day01_reel.mp4"})
+        file.write_text(json.dumps(days))
+        for today, expected in (("2026-01-01", 1), ("2026-01-02", 2)):
+            self.assertEqual(publish.next_day(self.dir / "rendered", state, today)[1]["day"], expected)
+
     def test_check_never_posts(self):
         self.assertEqual(self.run_job("--check"), 0)
-        self.assertEqual((self.server.posts, len(self.server.containers)), ([], 2))
+        self.assertEqual((self.server.posts, len(self.server.containers)), ([], 3))  # the day and the next reel
 
     def test_resumes_without_posting_twice(self):
         for fail in ("before", "after"):
@@ -107,8 +123,8 @@ class PublishTest(unittest.TestCase):
                 self.assertEqual(self.run_job(), 1)
                 self.server.fail = None
                 self.assertEqual(self.run_job(), 0)
-                self.assertEqual(len(self.server.posts), before + 2)
-        self.assertEqual(len(set(self.server.posts)), 4)
+                self.assertEqual(len(self.server.posts), 5 if before else 2)
+        self.assertEqual(len(set(self.server.posts)), 5)
 
     def test_check_does_not_publish_a_half_finished_day(self):
         self.server.fail = "before"

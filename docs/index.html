@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nearby Games: chess, backgammon and checkers over Bluetooth</title>
+  <meta name="description" content="Two phones, no internet. Play chess, backgammon and checkers with the person next to you, on iPhone and Android.">
+  <meta property="og:title" content="Nearby Games">
+  <meta property="og:description" content="Two phones, no internet. Chess, backgammon and checkers over Bluetooth.">
+  <meta property="og:image" content="https://ilkesever.github.io/nearby_games/assets/icon.png">
+  <link rel="icon" href="assets/icon.png">
+  <style>
+    @font-face { font-family: Bricolage; src: url(assets/bricolage.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Bricolage, system-ui, sans-serif; background: #2b1a17; color: #fdf3e4; line-height: 1.4; }
+    header, footer { max-width: 720px; margin: 0 auto; padding: 40px 24px 32px; }
+    h1 { font-size: clamp(2.7rem, 12vw, 5rem); font-weight: 800; line-height: .95; letter-spacing: -.025em; }
+    header p { font-size: 1.2rem; margin-top: 16px; max-width: 32ch; }
+    ul { list-style: none; }
+    li { padding: 28px 24px; }
+    li, li > div { display: block; }
+    li { display: flex; gap: 20px; align-items: center; justify-content: center; }
+    li > div { width: 100%; max-width: 520px; }
+    li img { width: clamp(92px, 26vw, 132px); height: auto; border-radius: 22%; flex: none; }
+    h2 { font-size: clamp(1.8rem, 8vw, 2.6rem); font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+    li p { margin: 8px 0 14px; }
+    li a { display: inline-block; min-width: 108px; padding: 11px 18px; margin: 0 6px 6px 0; border-radius: 12px; text-align: center; font-weight: 700; text-decoration: none; }
+    .chess { background: #b58863; color: #2b1a17; }
+    .backgammon { background: #bf360c; color: #fff4e6; }
+    .checkers { background: #efae2e; color: #33190a; }
+    .chess a, .checkers a { background: #2b1a17; color: #fdf3e4; }
+    .backgammon a { background: #fff4e6; color: #33190a; }
+    a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+    footer a { color: #f0b429; }
+    footer p + p { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Two phones.<br>No internet.</h1>
+    <p>Play with the person next to you over Bluetooth. iPhone and Android can play each other.</p>
+  </header>
+  <main>
+  <ul>
+    <li class="chess">
+      <img src="assets/chess.jpg" alt="" width="132" height="132">
+      <div>
+        <h2>Chess</h2>
+        <p>Classic rules, on a board you both can see.</p>
+        <a href="https://apps.apple.com/app/id6760141389" aria-label="Nearby Chess on the App Store">iPhone</a>
+        <a href="https://play.google.com/store/apps/details?id=com.nearbygames.chess" aria-label="Nearby Chess on Google Play">Android</a>
+      </div>
+    </li>
+    <li class="backgammon">
+      <img src="assets/backgammon.jpg" alt="" width="132" height="132">
+      <div>
+        <h2>Backgammon</h2>
+        <p>Dice, blocks and bearing off, no board to pack.</p>
+        <a href="https://apps.apple.com/app/id6761711382" aria-label="Nearby Backgammon on the App Store">iPhone</a>
+        <a href="https://play.google.com/store/apps/details?id=com.nearbygames.backgammon" aria-label="Nearby Backgammon on Google Play">Android</a>
+      </div>
+    </li>
+    <li class="checkers">
+      <img src="assets/checkers.jpg" alt="" width="132" height="132">
+      <div>
+        <h2>Checkers</h2>
+        <p>International rules on the 10×10 board.</p>
+        <a href="https://apps.apple.com/app/id6762150288" aria-label="Nearby Checkers on the App Store">iPhone</a>
+        <a href="https://play.google.com/store/apps/details?id=com.nearbygames.checkers" aria-label="Nearby Checkers on Google Play">Android</a>
+      </div>
+    </li>
+  </ul>
+  </main>
+  <footer>
+    <p>Puzzles every week on Instagram: <a href="https://www.instagram.com/nearbygames.app/">@nearbygames.app</a></p>
+    <p><a href="privacy-policy.html">Privacy policy</a></p>
+  </footer>
+</body>
+</html>

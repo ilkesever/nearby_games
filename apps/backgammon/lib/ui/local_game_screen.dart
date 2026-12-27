@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:game_framework/game_framework.dart';
 
 import '../game/backgammon_engine.dart';
 import '../game/backgammon_move.dart';
@@ -40,7 +41,7 @@ class _LocalGameScreenState extends State<LocalGameScreen> {
       _lastMove = move;
     });
     if (_state.isGameOver) {
-      RatingService().recordGameCompleted();
+      _afterGame();
       final winner = _state.winner!;
       final points = _pointsForWin(_state.winType);
       setState(() {
@@ -83,6 +84,16 @@ class _LocalGameScreenState extends State<LocalGameScreen> {
       _lastMove = null;
       _moveHistory.clear();
     });
+  }
+
+  Future<void> _afterGame() async {
+    final ratingAsked = await RatingService().recordGameCompleted();
+    if (!mounted) return;
+    await FollowInvite.onGameCompleted(
+      context,
+      busy: ratingAsked,
+      stillOver: () => _state.isGameOver,
+    );
   }
 
   @override

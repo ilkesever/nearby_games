@@ -52,7 +52,7 @@ class _CheckersGameScreenState extends State<CheckersGameScreen> {
 
     _session.statusStream.listen((status) {
       if (status != GameSessionStatus.gameOver) return;
-      RatingService().recordGameCompleted();
+      _afterGame();
       final winner = _session.state.winnerIndex;
       if (winner != null && mounted) {
         setState(() {
@@ -78,6 +78,12 @@ class _CheckersGameScreenState extends State<CheckersGameScreen> {
           }
       }
     });
+  }
+
+  Future<void> _afterGame() async {
+    final ratingAsked = await RatingService().recordGameCompleted();
+    if (!mounted) return;
+    await FollowInvite.onGameCompleted(context, busy: ratingAsked);
   }
 
   @override

@@ -1,6 +1,7 @@
 # Social media posts
 
-Draws Instagram posts (1080×1350) and stories (1080×1920) from a content file.
+Draws Instagram posts (1080×1350), stories and reels (1080×1920) from a content
+file.
 `publish.py` puts them on Instagram.
 
 ```sh
@@ -13,7 +14,8 @@ Open `preview.html` in the output folder to review the images and captions.
 
 - `rules.py` stops the run if a chess mate is wrong or not unique, a checkers
   position has more than one legal move, or a backgammon play is illegal.
-- The answer to each puzzle becomes a story on the following day.
+- The answer to each puzzle becomes a story on the following day, and a reel in
+  which the solution is played (`reel.py`, needs `ffmpeg`; `--no-reels` skips it).
 - Chess pieces: see `apps/chess/assets/pieces/LICENSE.txt`. Font: Bricolage
   Grotesque, SIL Open Font License, see `fonts/LICENSE.txt`.
 
@@ -26,7 +28,7 @@ Open `preview.html` in the output folder to review the images and captions.
   `SOCIAL_ENABLED` is `true`. Any other value pauses them.
 - **By hand:** Actions → Instagram post → Run workflow. `check` sends the images
   to Instagram without posting; `publish` posts the next day right away.
-- **State:** the `social` branch holds the images, the planned weeks and
+- **State:** the `social` branch holds the current day's files, the planned weeks and
   `published.json`. Never delete it: publishing stops without it.
 - **Failures** are emailed, including the day the content runs out. The next run
   resumes where the last one stopped.

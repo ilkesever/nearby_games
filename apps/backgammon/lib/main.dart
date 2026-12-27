@@ -155,132 +155,139 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.brown[50],
-                  shape: BoxShape.circle,
-                ),
-                child: const Text('🎲', style: TextStyle(fontSize: 64)),
-              ),
-              const SizedBox(height: 32),
-              Text(
-                l10n.appTitle,
-                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.brown[800],
-                    ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.homeTagline,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-              ),
-              const SizedBox(height: 48),
-
-              TextField(
-                decoration: InputDecoration(
-                  labelText: l10n.homeYourName,
-                  prefixIcon: const Icon(Icons.person),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+        // Scrolls on small screens and while the keyboard is open.
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.brown[50],
+                    shape: BoxShape.circle,
                   ),
+                  child: const Text('🎲', style: TextStyle(fontSize: 64)),
                 ),
-                onChanged: (value) {
-                  _playerName = value.isEmpty ? 'Player' : value;
-                },
-              ),
-              const SizedBox(height: 24),
+                const SizedBox(height: 32),
+                Text(
+                  l10n.appTitle,
+                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.brown[800],
+                      ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.homeTagline,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+                ),
+                const SizedBox(height: 48),
 
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton.icon(
-                  onPressed: _bleInitializing
-                      ? null
-                      : (_bleChecked && !_bleAvailable)
-                          ? null
-                          : () async {
-                              if (_bleAvailable) {
-                                _navigateToLobby();
-                              } else {
-                                final ready = await _ensureBleReady();
-                                if (ready && mounted) {
+                TextField(
+                  decoration: InputDecoration(
+                    labelText: l10n.homeYourName,
+                    prefixIcon: const Icon(Icons.person),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onChanged: (value) {
+                    _playerName = value.isEmpty ? 'Player' : value;
+                  },
+                ),
+                const SizedBox(height: 24),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: ElevatedButton.icon(
+                    onPressed: _bleInitializing
+                        ? null
+                        : (_bleChecked && !_bleAvailable)
+                            ? null
+                            : () async {
+                                if (_bleAvailable) {
                                   _navigateToLobby();
+                                } else {
+                                  final ready = await _ensureBleReady();
+                                  if (ready && mounted) {
+                                    _navigateToLobby();
+                                  }
                                 }
-                              }
-                            },
-                  icon: _bleInitializing
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.bluetooth, size: 24),
-                  label: Text(
-                    _bleInitializing
-                        ? l10n.homeInitializingBluetooth
-                        : (_bleChecked
-                            ? (_bleAvailable
-                                ? l10n.homePlayNearby
-                                : l10n.homeBluetoothUnavailable)
-                            : l10n.homePlayNearby),
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.brown[700],
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: Colors.grey[300],
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                              },
+                    icon: _bleInitializing
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.bluetooth, size: 24),
+                    label: Text(
+                      _bleInitializing
+                          ? l10n.homeInitializingBluetooth
+                          : (_bleChecked
+                              ? (_bleAvailable
+                                  ? l10n.homePlayNearby
+                                  : l10n.homeBluetoothUnavailable)
+                              : l10n.homePlayNearby),
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.brown[700],
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: Colors.grey[300],
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
+                const SizedBox(height: 12),
 
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: OutlinedButton.icon(
-                  onPressed: _navigateToLocalGame,
-                  icon: Icon(Icons.people, size: 24, color: Colors.brown[700]),
-                  label: Text(
-                    l10n.homeLocalPlay,
-                    style: TextStyle(fontSize: 18, color: Colors.brown[700]),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: Colors.brown[300]!, width: 2),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: OutlinedButton.icon(
+                    onPressed: _navigateToLocalGame,
+                    icon: Icon(Icons.people, size: 24, color: Colors.brown[700]),
+                    label: Text(
+                      l10n.homeLocalPlay,
+                      style: TextStyle(fontSize: 18, color: Colors.brown[700]),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: Colors.brown[300]!, width: 2),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 32),
+                const SizedBox(height: 32),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.bluetooth, size: 16, color: Colors.grey[400]),
-                  const SizedBox(width: 4),
-                  Text(
-                    l10n.homeBluetoothInfo,
-                    style: TextStyle(color: Colors.grey[400], fontSize: 13),
-                  ),
-                ],
-              ),
-            ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.bluetooth, size: 16, color: Colors.grey[400]),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        l10n.homeBluetoothInfo,
+                        style: TextStyle(color: Colors.grey[400], fontSize: 13),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                FollowLink(color: Colors.brown[700]),
+              ],
+            ),
           ),
         ),
       ),

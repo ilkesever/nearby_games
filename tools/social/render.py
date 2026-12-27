@@ -1,8 +1,8 @@
 """Draws the posts and stories for one content file.
 
-    python tools/social/render.py tools/social/content/week01.json OUT_DIR
+    python tools/social/render.py tools/social/content/week01.json OUT_DIR [--no-reels]
 
-Writes JPEGs (the only image format Instagram's API takes), posts.json with the
+Writes JPEGs (the only image format Instagram's API takes), a reel per puzzle, posts.json with the
 captions and alt texts, and preview.html to review everything on one page.
 Any wrong puzzle or answer stops the run before anything is drawn.
 """
@@ -17,6 +17,7 @@ from pathlib import Path
 import chess
 from playwright.sync_api import sync_playwright
 
+import reel
 import rules
 
 HERE = Path(__file__).parent
@@ -83,10 +84,11 @@ def chess_board(board, moves=(), flipped=False):
             out.append(f'<text x="5" y="{y * 100 + 21}" font-size="19" font-weight="700" fill="{ink}">{chess.square_rank(sq) + 1}</text>')
         if y == 7:
             out.append(f'<text x="{x * 100 + 95}" y="793" text-anchor="end" font-size="19" font-weight="700" fill="{ink}">{"abcdefgh"[chess.square_file(sq)]}</text>')
+    out.append('<g id="marks"></g>')
     for sq, piece in board.piece_map().items():
         x, y = xy(sq)
         name = ("w" if piece.color else "b") + piece.symbol().upper()
-        out.append(f'<image x="{x * 100 + 6}" y="{y * 100 + 6}" width="88" height="88" href="{uri(PIECES / (name + ".svg"), "image/svg+xml")}"/>')
+        out.append(f'<g id="p{sq}"><image x="{x * 100 + 6}" y="{y * 100 + 6}" width="88" height="88" href="{uri(PIECES / (name + ".svg"), "image/svg+xml")}"/></g>')
     for m in moves:
         ends = [xy(m.from_square), xy(m.to_square)]
         out.append(arrow([(x * 100 + 50, y * 100 + 50) for x, y in ends], 13))
@@ -108,23 +110,25 @@ def checkers_board(white, black, path=(), taken=()):
     for sq in path:
         x, y = centre(sq)
         out.append(rect(x - 50, y - 50, 100, 100, "#b8720f"))
+    out.append('<g id="marks"></g>')
     for sq in black:
-        out.append(f'<g opacity="{.5 if sq in taken else 1}">{man(*centre(sq), 39, False)}</g>')
-    out += [man(*centre(sq), 39, True) for sq in white]
+        out.append(f'<g id="p{sq}" opacity="{.5 if sq in taken else 1}">{man(*centre(sq), 39, False)}</g>')
+    out += [f'<g id="p{sq}">{man(*centre(sq), 39, True)}</g>' for sq in white]
     if path:
         out.append(arrow([centre(sq) for sq in path], 13))
     return svg(1000, 1000, "".join(out))
 
 
-def backgammon_board(position, play=()):
-    edge, bar, step, r = 14, 52, 83, 39
-    width, height = 2 * edge + bar + 12 * step, 800
+def bg_centre(point, n=0):
+    """Centre of the nth checker on a point of the 1076 x 800 board."""
+    i = 12 - point if point <= 12 else point - 13
+    y = 43 + n * 67
+    return 14 + i * 83 + (52 if i > 5 else 0) + 41.5, (800 - y if point <= 12 else y)
 
-    def centre(point, n=0):
-        i = 12 - point if point <= 12 else point - 13
-        x = edge + i * step + (bar if i > 5 else 0) + step / 2
-        y = r + 4 + n * (2 * r - 11)
-        return x, (height - y if point <= 12 else y)
+
+def backgammon_board(position, play=()):
+    edge, bar, step, r, centre = 14, 52, 83, 39, bg_centre
+    width, height = 2 * edge + bar + 12 * step, 800
 
     out = [rect(0, 0, width, height, "#5d4037"), rect(edge, 0, 6 * step, height, "#3e2723"),
            rect(edge + 6 * step + bar, 0, 6 * step, height, "#3e2723")]
@@ -137,7 +141,7 @@ def backgammon_board(position, play=()):
         out.append(f'<polygon points="{x - step / 2},{base} {x + step / 2},{base} {x},{tip}" fill="{fill}"/>')
     for white in (True, False):
         for point, count in position["white" if white else "black"].items():
-            out += [man(*centre(point, n), r, white) for n in range(count)]
+            out += [f'<g id="p{point}_{n}">{man(*centre(point, n), r, white)}</g>' for n in range(count)]
     landed = {}
     for a, b in play:
         n = landed.get(b, 0)
@@ -261,26 +265,63 @@ footer{font-size:42px;font-weight:700;color:var(--accent);padding:36px 56px 0}
 .n2 .die{width:430px!important;height:430px!important}
 .n2 .die:first-child{left:80px;top:120px}.n2 .die:last-child{left:560px;top:320px}
 .story .scene{margin-top:60px}
+.reel .answer,.reel.solved header:not(.answer header),.reel.solved span.ask{display:none}
+.reel.solved .answer{display:block}.reel.solved span.answer{display:inline}
+.reel header{position:absolute;top:150px;left:0;width:940px}
+.reel .dice{position:absolute;top:500px;margin:0}
+.reel .board{position:absolute;top:500px;left:40px;width:900px;margin:0}
+.reel .dice+.board{top:690px}
+.reel .track{position:absolute;top:1426px;left:40px;width:900px;height:22px;border-radius:11px;background:rgba(0,0,0,.28);overflow:hidden}
+.reel #bar{display:block;height:100%%;border-radius:11px;background:var(--ink);transform-origin:left}
+.reel footer{position:absolute;top:1442px;left:0;padding-left:40px}
 .story .picks{margin-bottom:340px}
 .story .settings{margin:110px 56px}
 .story .phones .phone{margin-top:60px}
 """
 
 
-def page_html(day, story, answer=False):
+def reel_page(day):
+    """Returns (body, steps, length). The board leaves room for Instagram's buttons."""
+    if day["kind"] == "chess":
+        steps, squares = reel.chess_steps(day), "move"
+    elif day["kind"] == "checkers":
+        steps, squares = reel.checkers_steps(day), "path"
+    else:
+        steps, squares = reel.backgammon_steps(day, bg_centre), None
+    steps, length = reel.timeline(steps)
+    art = {s["becomes"]: uri(PIECES / (s["becomes"] + ".svg"), "image/svg+xml") for s in steps if "becomes" in s}
+    body = (f'<div class="ask">{puzzle(day, False, False)}</div>'
+            f'<div class="answer">{text(day, True)}</div><div class="track"><i id="bar"></i></div>'
+            '<footer><span class="ask">Pause if you need longer</span><span class="answer">@nearbygames.app</span></footer>'
+            f'<script>{reel.script(steps, squares, art)}</script>')
+    return body, steps, length
+
+
+def page_html(day, story, answer=False, body=None):
     size = STORY if story else POST
     bg, ink, accent = THEMES[day["game"]]
     layouts = {"launch": launch, "flight": flight, "pick": pick, "moment": moment}
-    body = layouts[day["kind"]](day) if day["kind"] in layouts else puzzle(day, story, answer)
+    if body:
+        pass
+    elif day["kind"] in layouts:
+        body = layouts[day["kind"]](day)
+    else:
+        body = puzzle(day, story, answer)
+    shape = "reel" if "id=\"bar\"" in body else "story" if story else ""
     css = CSS % uri(HERE / "fonts/bricolage-grotesque-latin-wght-normal.woff2", "font/woff2")
-    return (f'<!doctype html><meta charset="utf-8"><style>{css}</style><body class="{"story" if story else ""}" '
+    return (f'<!doctype html><meta charset="utf-8"><style>{css}</style><body class="{shape}" '
             f'style="--bg:{bg};--ink:{ink};--accent:{accent};height:{size[1]}px">{body}')
 
 
 def preview(items, out):
+    def shown(s):
+        if s["file"].endswith(".mp4"):
+            return f'<video src="{uri(out / s["file"], "video/mp4")}" controls playsinline preload="metadata"></video>'
+        return f'<img src="{uri(out / s["file"], "image/jpeg")}" alt="{html.escape(s["alt"])}">'
+
     cards = []
     for item in items:
-        shots = "".join(f'<figure><img src="{uri(out / s["file"], "image/jpeg")}" alt="{html.escape(s["alt"])}"><figcaption>{s["label"]}</figcaption></figure>'
+        shots = "".join(f'<figure>{shown(s)}<figcaption>{s["label"]}</figcaption></figure>'
                         for s in item["images"])
         caption = html.escape(item["caption"]).replace("\n", "<br>")
         cards.append(f'<section><h2>{item["day"]}. gün</h2><div class="shots">{shots}</div><p>{caption}</p></section>')
@@ -288,11 +329,11 @@ def preview(items, out):
             '<title>Nearby Games: paylaşım önizlemesi</title><style>:root{color-scheme:light}body{font:16px/1.5 system-ui,sans-serif;'
             'margin:0 auto;max-width:1000px;padding:24px 16px;background:#faf6f1;color:#2b1a17}section{padding:28px 0;border-top:1px solid #dccfc0}'
             'h1,h2{line-height:1.2;margin:0 0 14px}.shots{display:flex;gap:14px;overflow-x:auto;align-items:flex-end}figure{margin:0;flex:0 0 auto}'
-            'img{display:block;height:min(420px,95vw);border-radius:8px}figcaption{font-size:14px;margin-top:6px;color:#6b554c}p{max-width:60ch}</style>'
+            'img,video{display:block;height:min(420px,95vw);border-radius:8px}figcaption{font-size:14px;margin-top:6px;color:#6b554c}p{max-width:60ch}</style>'
             '<h1>7 günlük paylaşım önizlemesi</h1>' + "".join(cards))
 
 
-def main(source, out):
+def main(source, out, reels=True):
     days = json.loads(Path(source).read_text())
     check = {"chess": rules.check_chess, "checkers": rules.check_checkers, "backgammon": rules.check_backgammon}
     for day in days:
@@ -322,20 +363,32 @@ def main(source, out):
             alt = f"Answer: {day['answer']} {day['answer_sub']}" if answer else day["alt"]
             return {"file": f"{name}.jpg", "label": label, "alt": alt}
 
+        def film(name, day):
+            body, steps, length = reel_page(day)
+            page.set_viewport_size({"width": STORY[0], "height": STORY[1]})
+            page.set_content(page_html(day, True, body=body))
+            page.evaluate("document.fonts.ready")
+            reel.record(page, steps, length, out / f"{name}.mp4")
+            tags = day["caption"].rsplit("\n\n", 1)[1]
+            return {"file": f"{name}.mp4", "label": "Reel: dünkü bulmaca", "alt": day["alt"],
+                    "caption": f"{day['headline']} {reel.CAPTIONS[day['kind']]}\n\nFollow @nearbygames.app for the next one.\n\n{tags}"}
+
         previous = None
         for day in days:
             n = f"day{day['day']:02}"
             images = [shoot(f"{n}_post", "Post", day, False)]
             if previous and "answer" in previous:
                 images.append(shoot(f"{n}_story_answer", "Story: dünkü cevap", previous, True, True))
+                if reels:
+                    images.append(film(f"{n}_reel", previous))
             images.append(shoot(f"{n}_story", "Story", day, True))
             items.append({"day": day["day"], "caption": day["caption"], "images": images})
             previous = day
         browser.close()
     (out / "posts.json").write_text(json.dumps(items, indent=2, ensure_ascii=False))
     (out / "preview.html").write_text(preview(items, out))
-    print(f"{sum(len(i['images']) for i in items)} images in {out}")
+    print(f"{sum(len(i['images']) for i in items)} files in {out}")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    main(*[a for a in sys.argv[1:] if a != "--no-reels"], reels="--no-reels" not in sys.argv)

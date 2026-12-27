@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:game_framework/game_framework.dart';
 
 import '../game/checkers_engine.dart';
 import '../game/checkers_move.dart';
@@ -34,7 +35,7 @@ class _LocalGameScreenState extends State<LocalGameScreen> {
       _state = _engine.applyMove(_state, move);
     });
     if (_state.isGameOver) {
-      RatingService().recordGameCompleted();
+      _afterGame();
       final winner = _state.winnerIndex;
       if (winner != null) {
         setState(() {
@@ -60,6 +61,16 @@ class _LocalGameScreenState extends State<LocalGameScreen> {
       _blackScore = 0;
       _state = _engine.initialState;
     });
+  }
+
+  Future<void> _afterGame() async {
+    final ratingAsked = await RatingService().recordGameCompleted();
+    if (!mounted) return;
+    await FollowInvite.onGameCompleted(
+      context,
+      busy: ratingAsked,
+      stillOver: () => _state.isGameOver,
+    );
   }
 
   @override

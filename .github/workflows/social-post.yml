@@ -41,6 +41,7 @@ jobs:
           git clone --quiet --depth=1 --branch social "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/public"
           pip install --quiet -r tools/social/requirements.txt
           playwright install --with-deps chromium > /dev/null
+          command -v ffmpeg > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
           mkdir "$RUNNER_TEMP/rendered"
           python tools/social/plan.py pending "$RUNNER_TEMP/public" > "$RUNNER_TEMP/pending.txt"
           while read -r file; do

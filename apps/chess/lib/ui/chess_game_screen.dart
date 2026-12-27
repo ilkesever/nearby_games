@@ -56,7 +56,7 @@ class _ChessGameScreenState extends State<ChessGameScreen> {
 
     _session.statusStream.listen((status) {
       if (status != GameSessionStatus.gameOver) return;
-      RatingService().recordGameCompleted();
+      _afterGame();
     });
 
     _session.errorStream.listen((event) {
@@ -72,6 +72,12 @@ class _ChessGameScreenState extends State<ChessGameScreen> {
           }
       }
     });
+  }
+
+  Future<void> _afterGame() async {
+    final ratingAsked = await RatingService().recordGameCompleted();
+    if (!mounted) return;
+    await FollowInvite.onGameCompleted(context, busy: ratingAsked);
   }
 
   @override

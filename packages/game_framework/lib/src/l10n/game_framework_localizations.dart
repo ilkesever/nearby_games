@@ -93,6 +93,16 @@ class GameFrameworkLocalizations {
   String get gameConnectionLost => _t('gameConnectionLost');
   String get gameOpponent => _t('gameOpponent');
   String get gameYou => _t('gameYou');
+
+  // ---------------------------------------------------------------------------
+  // Instagram strings
+  // ---------------------------------------------------------------------------
+
+  String get followLink => _t('followLink');
+  String get followTitle => _t('followTitle');
+  String get followBody => _t('followBody');
+  String get followButton => _t('followButton');
+  String get followLater => _t('followLater');
 }
 
 // =============================================================================
@@ -162,6 +172,11 @@ const Map<String, Map<String, String>> _strings = {
     'gameConnectionLost': 'Connection lost',
     'gameOpponent': 'Opponent',
     'gameYou': 'You',
+    'followLink': 'Our puzzles on Instagram',
+    'followTitle': 'Can you solve our latest puzzle?',
+    'followBody': 'We post chess, backgammon and checkers puzzles on Instagram.',
+    'followButton': 'See the puzzles',
+    'followLater': 'Not now',
   },
   // -------------------------------------------------------------------------
   'zh': {
@@ -200,6 +215,11 @@ const Map<String, Map<String, String>> _strings = {
     'gameConnectionLost': '连接断开',
     'gameOpponent': '对手',
     'gameYou': '你',
+    'followLink': '我们的 Instagram 谜题',
+    'followTitle': '你能解开我们最新的谜题吗？',
+    'followBody': '我们在 Instagram 上发布国际象棋、双陆棋和跳棋谜题。',
+    'followButton': '查看谜题',
+    'followLater': '以后再说',
   },
   // -------------------------------------------------------------------------
   'hi': {
@@ -238,6 +258,11 @@ const Map<String, Map<String, String>> _strings = {
     'gameConnectionLost': 'कनेक्शन टूट गया',
     'gameOpponent': 'प्रतिद्वंद्वी',
     'gameYou': 'आप',
+    'followLink': 'Instagram पर हमारी पहेलियाँ',
+    'followTitle': 'क्या आप हमारी नई पहेली सुलझा सकते हैं?',
+    'followBody': 'हम Instagram पर शतरंज, बैकगैमौन और चेकर्स की पहेलियाँ पोस्ट करते हैं।',
+    'followButton': 'पहेलियाँ देखें',
+    'followLater': 'अभी नहीं',
   },
   // -------------------------------------------------------------------------
   'es': {
@@ -277,6 +302,11 @@ const Map<String, Map<String, String>> _strings = {
     'gameConnectionLost': 'Conexión perdida',
     'gameOpponent': 'Oponente',
     'gameYou': 'Tú',
+    'followLink': 'Nuestros retos en Instagram',
+    'followTitle': '¿Puedes resolver nuestro último reto?',
+    'followBody': 'Publicamos retos de ajedrez, backgammon y damas en Instagram.',
+    'followButton': 'Ver los retos',
+    'followLater': 'Ahora no',
   },
   // -------------------------------------------------------------------------
   'fr': {
@@ -319,6 +349,11 @@ const Map<String, Map<String, String>> _strings = {
     'gameConnectionLost': 'Connexion perdue',
     'gameOpponent': 'Adversaire',
     'gameYou': 'Vous',
+    'followLink': 'Nos énigmes sur Instagram',
+    'followTitle': 'Saurez-vous résoudre notre dernière énigme ?',
+    'followBody': 'Nous publions des énigmes d\'échecs, de backgammon et de dames sur Instagram.',
+    'followButton': 'Voir les énigmes',
+    'followLater': 'Plus tard',
   },
   // -------------------------------------------------------------------------
   'ar': {
@@ -357,6 +392,11 @@ const Map<String, Map<String, String>> _strings = {
     'gameConnectionLost': 'انقطع الاتصال',
     'gameOpponent': 'المنافس',
     'gameYou': 'أنت',
+    'followLink': 'ألغازنا على إنستغرام',
+    'followTitle': 'هل يمكنك حل أحدث لغز لدينا؟',
+    'followBody': 'ننشر ألغاز الشطرنج والطاولة والداما على إنستغرام.',
+    'followButton': 'شاهد الألغاز',
+    'followLater': 'ليس الآن',
   },
   // -------------------------------------------------------------------------
   'bn': {
@@ -395,6 +435,11 @@ const Map<String, Map<String, String>> _strings = {
     'gameConnectionLost': 'সংযোগ বিচ্ছিন্ন',
     'gameOpponent': 'প্রতিপক্ষ',
     'gameYou': 'আপনি',
+    'followLink': 'Instagram-এ আমাদের ধাঁধা',
+    'followTitle': 'আমাদের নতুন ধাঁধাটি সমাধান করতে পারবেন?',
+    'followBody': 'আমরা Instagram-এ দাবা, ব্যাকগ্যামন ও চেকার্সের ধাঁধা পোস্ট করি।',
+    'followButton': 'ধাঁধা দেখুন',
+    'followLater': 'এখন না',
   },
   // -------------------------------------------------------------------------
   'ru': {
@@ -433,6 +478,11 @@ const Map<String, Map<String, String>> _strings = {
     'gameConnectionLost': 'Соединение потеряно',
     'gameOpponent': 'Соперник',
     'gameYou': 'Вы',
+    'followLink': 'Наши задачи в Instagram',
+    'followTitle': 'Решите нашу новую задачу?',
+    'followBody': 'Мы публикуем в Instagram задачи по шахматам, нардам и шашкам.',
+    'followButton': 'Смотреть задачи',
+    'followLater': 'Не сейчас',
   },
   // -------------------------------------------------------------------------
   'pt': {
@@ -472,6 +522,11 @@ const Map<String, Map<String, String>> _strings = {
     'gameConnectionLost': 'Conexão perdida',
     'gameOpponent': 'Oponente',
     'gameYou': 'Você',
+    'followLink': 'Nossos desafios no Instagram',
+    'followTitle': 'Consegue resolver nosso último desafio?',
+    'followBody': 'Publicamos desafios de xadrez, gamão e damas no Instagram.',
+    'followButton': 'Ver os desafios',
+    'followLater': 'Agora não',
   },
   // -------------------------------------------------------------------------
   'id': {
@@ -512,6 +567,11 @@ const Map<String, Map<String, String>> _strings = {
     'gameConnectionLost': 'Koneksi terputus',
     'gameOpponent': 'Lawan',
     'gameYou': 'Kamu',
+    'followLink': 'Teka-teki kami di Instagram',
+    'followTitle': 'Bisa pecahkan teka-teki terbaru kami?',
+    'followBody': 'Kami memposting teka-teki catur, backgammon, dan dam di Instagram.',
+    'followButton': 'Lihat teka-teki',
+    'followLater': 'Nanti saja',
   },
   // -------------------------------------------------------------------------
   'de': {
@@ -550,6 +610,11 @@ const Map<String, Map<String, String>> _strings = {
     'gameConnectionLost': 'Verbindung unterbrochen',
     'gameOpponent': 'Gegner',
     'gameYou': 'Du',
+    'followLink': 'Unsere Rätsel auf Instagram',
+    'followTitle': 'Knackst du unser neuestes Rätsel?',
+    'followBody': 'Auf Instagram posten wir Rätsel zu Schach, Backgammon und Dame.',
+    'followButton': 'Rätsel ansehen',
+    'followLater': 'Nicht jetzt',
   },
   // -------------------------------------------------------------------------
   'tr': {
@@ -589,5 +654,10 @@ const Map<String, Map<String, String>> _strings = {
     'gameConnectionLost': 'Bağlantı kesildi',
     'gameOpponent': 'Rakip',
     'gameYou': 'Sen',
+    'followLink': 'Instagram\'daki bulmacalarımız',
+    'followTitle': 'Son bulmacamızı çözebilir misin?',
+    'followBody': 'Instagram\'da satranç, tavla ve dama bulmacaları paylaşıyoruz.',
+    'followButton': 'Bulmacalara bak',
+    'followLater': 'Şimdi değil',
   },
 };

@@ -66,17 +66,24 @@ class State:
         return "published" in self.data.get(key, {})
 
 
-def next_day(rendered, state):
-    """The first day that is not fully published: (key prefix, folder, day)."""
+def next_day(rendered, state, today):
+    """The first day that is not fully published, as (folder, day).
+
+    A reel that Instagram refuses is retried on the same day only, so that it
+    cannot hold up the days after it.
+    """
     for week in sorted(p for p in Path(rendered).iterdir() if p.is_dir()):
         for day in json.loads((week / "posts.json").read_text()):
-            if not all(state.done(f"{week.name}/{i['file']}") for i in day["images"]):
+            missing = [i for i in day["images"] if not state.done(f"{week.name}/{i['file']}")]
+            begun_today = any(state.data.get(f"{week.name}/{i['file']}", {}).get("published", "").startswith(today)
+                              for i in day["images"])
+            if any(not i["file"].endswith(".mp4") for i in missing) or (missing and begun_today):
                 return week, day
     return None
 
 
 def wait_until_ready(container):
-    for _ in range(30):
+    for _ in range(100):  # a reel takes Instagram a minute or two
         status = graph("GET", container, fields="status_code")["status_code"]
         if status != "IN_PROGRESS":
             return status
@@ -90,8 +97,14 @@ def publish(state, key, image, caption, url, check):
 
     # EXPIRED and ERROR mean that Instagram never published the container.
     if status in (None, "EXPIRED", "ERROR"):
-        params = ({"media_type": "STORIES"} if "_story" in key else {"caption": caption, "alt_text": image["alt"]})
-        container = graph("POST", f"{ACCOUNT}/media", image_url=url, **params)["id"]
+        if key.endswith(".mp4"):
+            params = {"media_type": "REELS", "video_url": url, "caption": image["caption"],
+                      "share_to_feed": "true", "thumb_offset": 1000}
+        elif "_story" in key:
+            params = {"media_type": "STORIES", "image_url": url}
+        else:
+            params = {"image_url": url, "caption": caption, "alt_text": image["alt"]}
+        container = graph("POST", f"{ACCOUNT}/media", **params)["id"]
         if not check:
             state.data[key] = {"container": container}
             state.push(f"prepare {key}")
@@ -112,7 +125,7 @@ def main(rendered, folder, check=False):
     scheduled = os.environ.get("GITHUB_EVENT_NAME") == "schedule"
     if scheduled and now.hour < HOUR:
         return print(f"Too early: it is {now:%H:%M} in Berlin")
-    found = next_day(rendered, state)
+    found = next_day(rendered, state, f"{now:%Y-%m-%d}")
     if not found:
         sys.exit("::error::No content left to publish. Run the Instagram week planner.")
     week, day = found
@@ -122,13 +135,21 @@ def main(rendered, folder, check=False):
     if scheduled and today and not started:
         return print("Already published today")
 
-    (state.folder / "media" / week.name).mkdir(parents=True, exist_ok=True)
-    for image in day["images"]:
+    images = sorted(day["images"], key=lambda i: i["file"].endswith(".mp4"))  # reels last
+    if check and not any(i["file"].endswith(".mp4") for i in images):
+        # Reels come out the day after their puzzle; test the next one as well.
+        images += [i for d in json.loads((week / "posts.json").read_text()) for i in d["images"]
+                   if i["file"].endswith(".mp4") and not state.done(f"{week.name}/{i['file']}")][:1]
+    # Instagram keeps its own copy, so only the current day has to stay online.
+    shutil.rmtree(state.folder / "media", ignore_errors=True)
+    (state.folder / "media" / week.name).mkdir(parents=True)
+    for image in images:
         shutil.copy(week / image["file"], state.folder / "media" / week.name)
     state.push(f"add images for {week.name} day {day['day']}")
     # Pinned to a commit, so a cached or changed file can never be served.
     base = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{state.git('rev-parse', 'HEAD')}/media"
-    for key, image in zip(keys, day["images"]):
+    for image in images:
+        key = f"{week.name}/{image['file']}"
         if not state.done(key):
             publish(state, key, image, day["caption"], f"{base}/{key}", check)
 

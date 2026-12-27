@@ -63,7 +63,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/content"
           python tools/social/plan.py captions "$RUNNER_TEMP/draft/$WEEK.json" "$RUNNER_TEMP/answer.txt" "$RUNNER_TEMP/content/$WEEK.json"
           playwright install --with-deps chromium > /dev/null
-          python tools/social/render.py "$RUNNER_TEMP/content/$WEEK.json" "$RUNNER_TEMP/rendered"
+          python tools/social/render.py "$RUNNER_TEMP/content/$WEEK.json" "$RUNNER_TEMP/rendered" --no-reels
 
       - name: Save
         if: steps.draft.outputs.week != ''

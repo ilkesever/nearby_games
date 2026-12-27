@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import plan
+import reel
 import rules
 
 
@@ -29,6 +30,12 @@ class PlanTest(unittest.TestCase):
             fens += [d["fen"] for d in week if "fen" in d]
             history += week
         self.assertEqual(len(fens), len(set(fens)))
+
+    def test_every_mate_can_be_filmed(self):
+        for entry in plan.load(plan.HERE / "pools/chess.json"):
+            steps, length = reel.timeline(reel.chess_steps(entry))
+            self.assertEqual(len(steps), len(entry["line"]))
+            self.assertTrue(8 < length < 20)
 
     def test_claude_captions_are_checked(self):
         days = plan.new_week([], random.Random(2))

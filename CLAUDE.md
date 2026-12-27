@@ -111,6 +111,11 @@ bundle exec fastlane update_all_metadata   # both platforms
 - Flutter web runs on `localhost:` (port varies) — check terminal output for the exact port.
 - Wait for the a11y tree to populate after `browser_navigate` before interacting.
 
+- To test a release build without internet: `flutter build web --no-web-resources-cdn`, then serve `build/web`. Without the flag the page stays blank because CanvasKit comes from www.gstatic.com.
+- In headless Chromium the a11y tree is off at first: `document.querySelector('flt-semantics-placeholder').click()`, then use role selectors.
+- `shared_preferences` values are in `localStorage` under `flutter.<key>`; set them and reload to test prompts such as the Instagram invite.
+- Chess and checkers squares are not in the a11y tree: click by coordinates computed from the board's edges.
+
 ## Common pitfalls
 
 - Pixel-coordinate clicks are fragile — use `browser_resize` to set a stable viewport first.

@@ -76,7 +76,7 @@ class _BackgammonGameScreenState extends State<BackgammonGameScreen> {
 
     _session.statusStream.listen((status) {
       if (status != GameSessionStatus.gameOver) return;
-      RatingService().recordGameCompleted();
+      _afterGame();
       final state = _session.state;
       final winner = state.winner;
       if (winner != null) {
@@ -105,6 +105,12 @@ class _BackgammonGameScreenState extends State<BackgammonGameScreen> {
           }
       }
     });
+  }
+
+  Future<void> _afterGame() async {
+    final ratingAsked = await RatingService().recordGameCompleted();
+    if (!mounted) return;
+    await FollowInvite.onGameCompleted(context, busy: ratingAsked);
   }
 
   @override
