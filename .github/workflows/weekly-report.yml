@@ -17,6 +17,9 @@ jobs:
   report:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # proves to Google that this is our workflow; no stored key
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,8 +29,24 @@ jobs:
           python-version: "3.13"
       - run: pip install --quiet -r tools/weekly_report/requirements.txt
 
-      - name: Fetch store data
+      # A ten-minute token that can only read Analytics. If this fails, the
+      # report goes out with the store data alone.
+      - name: Sign in to Google Analytics
+        id: google
+        if: vars.GA_IDENTITY_PROVIDER != ''
+        continue-on-error: true
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GA_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GA_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/analytics.readonly
+          create_credentials_file: false
+
+      - name: Fetch store and usage data
         env:
+          GA_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
