@@ -22,6 +22,7 @@ import rules
 
 HERE = Path(__file__).parent
 PIECES = HERE.parents[1] / "apps/chess/assets/pieces"
+ASSETS = HERE.parents[1] / "docs/assets"
 POST, STORY = (1080, 1350), (1080, 1920)
 
 # Board colours are the apps' own.
