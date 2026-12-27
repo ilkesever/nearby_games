@@ -6,6 +6,7 @@ import 'package:game_framework/game_framework.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _title = 'Like the game? Follow us!';
+const _game = 'the game';
 const _reviews = MethodChannel('dev.britannio.in_app_review');
 
 int _daysAgo(int days) => DateTime.now()
@@ -38,6 +39,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        navigatorObservers: [GameRouteObserver()],
         supportedLocales: GameFrameworkLocalizations.supportedLocales,
         home: Builder(
           builder: (context) {
@@ -64,56 +66,85 @@ void main() {
     return '${ratings > before ? 'R' : ''}${invited ? 'I' : ''}';
   }
 
-  testWidgets('a new player: rating after game 2, invitation after game 3', (
+  /// Opens a game, stays for [time] and goes back without finishing it.
+  Future<bool> leave(WidgetTester tester, Duration time) async {
+    // As from the lobby, which the game replaces.
+    Navigator.push(
+      screen,
+      MaterialPageRoute<void>(builder: (_) => const Text('lobby')),
+    );
+    await tester.pumpAndSettle();
+    Navigator.pushReplacement(
+      tester.element(find.text('lobby')),
+      MaterialPageRoute<void>(
+        settings: GameRouteObserver.settings,
+        builder: (_) => const Scaffold(body: Text(_game)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(_game), findsOneWidget);
+    await tester.pump(time);
+    Navigator.pop(screen);
+    await tester.pumpAndSettle();
+    expect(find.text(_game), findsNothing);
+    return find.text(_title).evaluate().isNotEmpty;
+  }
+
+  testWidgets('the first finished game asks for a rating, only that', (
     tester,
   ) async {
     await start(tester, {});
-    final asked = [for (var i = 0; i < 9; i++) await play(tester)];
-    expect(asked, ['', 'R', 'I', '', '', '', '', '', '']);
+    expect(await play(tester), 'R');
+    expect(await play(tester), '');
+    expect(await leave(tester, const Duration(minutes: 5)), isFalse);
   });
 
-  testWidgets('the invitation returns after five games and three days', (
+  testWidgets('ten minutes after the rating the invitation follows, once', (
     tester,
   ) async {
-    for (final (game, days, expected) in [
-      (15, 3, 'I'),
-      (16, 3, ''),
-      (15, 2, ''),
+    final rated = DateTime.now().subtract(const Duration(minutes: 11));
+    await start(tester, {
+      'rating_last_review_ms': rated.millisecondsSinceEpoch,
+    });
+    expect(await play(tester), 'I');
+    expect(await play(tester), '');
+  });
+
+  testWidgets('leaving an unfinished game invites, a quick look does not', (
+    tester,
+  ) async {
+    await start(tester, {});
+    expect(await leave(tester, const Duration(seconds: 20)), isFalse);
+    expect(await leave(tester, const Duration(minutes: 2)), isTrue);
+    expect(ratings, 0);
+  });
+
+  testWidgets('both return: invitation after 3 days, rating after 30', (
+    tester,
+  ) async {
+    for (final (rated, invited, expected) in [
+      (29, 2, ''),
+      (29, 3, 'I'),
+      (30, 3, 'R'),
     ]) {
       await start(tester, {
-        'rating_games_count': 19,
-        'rating_last_review_ms': _daysAgo(5),
-        'follow_last_shown_game': game,
-        'follow_last_shown_ms': _daysAgo(days),
+        'rating_last_review_ms': _daysAgo(rated),
+        'follow_last_shown_ms': _daysAgo(invited),
       });
-      expect(await play(tester), expected, reason: '$game $days');
+      expect(await play(tester), expected, reason: '$rated $invited');
     }
-  });
-
-  testWidgets('the rating returns after 30 days and goes first', (
-    tester,
-  ) async {
-    await start(tester, {
-      'rating_games_count': 40,
-      'rating_last_review_ms': _daysAgo(30),
-    });
-    expect(await play(tester), 'R');
-    expect(await play(tester), 'I');
   });
 
   testWidgets('nobody is asked for what they have already opened', (
     tester,
   ) async {
-    await start(tester, {
-      'rating_games_count': 40,
-      'rating_opened': true,
-      'follow_opened': true,
-    });
+    await start(tester, {'rating_opened': true, 'follow_opened': true});
     expect(await play(tester), '');
+    expect(await leave(tester, const Duration(minutes: 5)), isFalse);
   });
 
   testWidgets('a new game that has begun is not interrupted', (tester) async {
-    await start(tester, {'rating_games_count': 40});
+    await start(tester, {});
     expect(await play(tester, stillOver: false), '');
     expect(await play(tester), 'R');
   });

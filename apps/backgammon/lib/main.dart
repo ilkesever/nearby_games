@@ -16,9 +16,12 @@ void main() {
 class BackgammonApp extends StatelessWidget {
   const BackgammonApp({super.key});
 
+  static final _games = GameRouteObserver();
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorObservers: [_games],
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -116,7 +119,10 @@ class _HomeScreenState extends State<HomeScreen> {
   void _navigateToLocalGame() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const LocalGameScreen()),
+      MaterialPageRoute(
+        settings: GameRouteObserver.settings,
+        builder: (_) => const LocalGameScreen(),
+      ),
     );
   }
 
@@ -135,6 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
+                settings: GameRouteObserver.settings,
                 builder: (_) => BackgammonGameScreen(
                   bleService: _bleService,
                   connection: connection,

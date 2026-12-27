@@ -7,6 +7,7 @@
 /// - [LobbyScreen] — Reusable UI for discovering and connecting to players.
 /// - [GameScaffold] — Shared game chrome (status bar, actions, etc.).
 /// - [AfterGame] — Asks for a rating or an Instagram follow after a game.
+/// - [GameRouteObserver] — Tells [AfterGame] when a player leaves a game.
 /// - [FollowLink], [RateLink] — The same as permanent links.
 export 'src/game_engine.dart';
 export 'src/game_state.dart';

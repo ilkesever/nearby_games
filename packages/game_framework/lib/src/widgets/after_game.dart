@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,28 +78,25 @@ class RateLink extends StatelessWidget {
   }
 }
 
-/// Decides what to ask for after a finished game: a rating, a follow on
-/// Instagram, or nothing. Never both.
+/// Decides what to ask for after a game: a rating, a follow on Instagram, or
+/// nothing. Built for players who may only ever play once.
 ///
-/// Rating: from the second game, then every 30 days. The system limits how often
-/// its prompt really appears (three times a year on iOS), so asking more often
-/// only wastes those chances on new players.
+/// Rating: when a game is finished, from the very first one, then every 30 days.
+/// The system limits how often its prompt really appears (three times a year on
+/// iOS). Players who give up halfway are not asked to rate.
 ///
-/// Instagram: from the third game, then after five more games and three days,
-/// until the player opens the page.
+/// Instagram: when a game is finished, or on the way back to the home screen
+/// even if it was not (see [GameRouteObserver]). Every three days until the
+/// player opens the page, and never within ten minutes of the rating prompt.
 class AfterGame {
-  static const _gamesKey = 'rating_games_count';
   static const _lastRatingKey = 'rating_last_review_ms';
   static const _ratedKey = 'rating_opened';
   static const _lastInviteKey = 'follow_last_shown_ms';
-  static const _lastInviteGameKey = 'follow_last_shown_game';
   static const _followedKey = 'follow_opened';
 
-  static const int ratingFromGame = 2;
   static const Duration ratingPause = Duration(days: 30);
-  static const int inviteFromGame = 3;
-  static const int inviteEveryGames = 5;
   static const Duration invitePause = Duration(days: 3);
+  static const Duration inviteAfterRating = Duration(minutes: 10);
 
   /// Leaves the final position visible before anything covers it.
   static const Duration delay = Duration(seconds: 2);
@@ -111,50 +110,41 @@ class AfterGame {
     await prefs.setBool(key, true);
   }
 
+  static bool _rested(SharedPreferences prefs, String key, Duration pause) {
+    final last = prefs.getInt(key);
+    return last == null ||
+        DateTime.now().millisecondsSinceEpoch - last >= pause.inMilliseconds;
+  }
+
   /// Call once per finished game. [stillOver] is asked after [delay], in case a
   /// new game has already begun.
   static Future<void> onGameCompleted(
     BuildContext context, {
     bool Function()? stillOver,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final games = (prefs.getInt(_gamesKey) ?? 0) + 1;
-    await prefs.setInt(_gamesKey, games);
-    final now = DateTime.now().millisecondsSinceEpoch;
-
-    bool rested(String key, Duration pause) {
-      final last = prefs.getInt(key);
-      return last == null || now - last >= pause.inMilliseconds;
-    }
-
-    final rating =
-        games >= ratingFromGame &&
-        !(prefs.getBool(_ratedKey) ?? false) &&
-        rested(_lastRatingKey, ratingPause);
-    final lastInviteGame = prefs.getInt(_lastInviteGameKey);
-    final invite =
-        games >= inviteFromGame &&
-        !(prefs.getBool(_followedKey) ?? false) &&
-        (lastInviteGame == null ||
-            games - lastInviteGame >= inviteEveryGames) &&
-        rested(_lastInviteKey, invitePause);
-    if (!rating && !invite) return;
-
     await Future<void>.delayed(delay);
-    // Not over another screen or dialog the player has opened meanwhile.
-    if (!context.mounted ||
-        !(ModalRoute.of(context)?.isCurrent ?? false) ||
-        !(stillOver?.call() ?? true)) {
-      return;
-    }
+    if (!context.mounted || !_isOnTop(context)) return;
+    if (!(stillOver?.call() ?? true)) return;
 
-    if (rating && await _askForRating()) {
-      await prefs.setInt(_lastRatingKey, now);
+    final prefs = await SharedPreferences.getInstance();
+    if (!(prefs.getBool(_ratedKey) ?? false) &&
+        _rested(prefs, _lastRatingKey, ratingPause) &&
+        await _askForRating()) {
+      await prefs.setInt(_lastRatingKey, DateTime.now().millisecondsSinceEpoch);
       return;
     }
-    if (!invite) return;
-    await prefs.setInt(_lastInviteGameKey, games);
-    await prefs.setInt(_lastInviteKey, now);
+    if (context.mounted) await _invite(context);
+  }
+
+  static Future<void> _invite(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    if ((prefs.getBool(_followedKey) ?? false) ||
+        !_rested(prefs, _lastInviteKey, invitePause) ||
+        !_rested(prefs, _lastRatingKey, inviteAfterRating)) {
+      return;
+    }
+    if (!context.mounted || !_isOnTop(context)) return;
+    await prefs.setInt(_lastInviteKey, DateTime.now().millisecondsSinceEpoch);
     if (!context.mounted) return;
     await showModalBottomSheet<void>(
       context: context,
@@ -164,6 +154,10 @@ class AfterGame {
     );
   }
 
+  /// False once the player has moved on to another screen or opened a dialog.
+  static bool _isOnTop(BuildContext context) =>
+      ModalRoute.of(context)?.isCurrent ?? false;
+
   static Future<bool> _askForRating() async {
     try {
       if (!await InAppReview.instance.isAvailable()) return false;
@@ -172,6 +166,47 @@ class AfterGame {
     } catch (_) {
       return false;
     }
+  }
+}
+
+/// Invites players who leave a game, finished or not, once they are back on the
+/// home screen. Add it to `navigatorObservers` and push games with [settings].
+class GameRouteObserver extends NavigatorObserver {
+  static const RouteSettings settings = RouteSettings(name: 'game');
+
+  /// Someone who only had a quick look is not asked whether they like the game.
+  static const Duration minPlay = Duration(minutes: 1);
+
+  Timer? _timer;
+  bool _played = false;
+
+  void _begin(Route<dynamic>? route) {
+    if (route?.settings.name != settings.name) return;
+    _played = false;
+    _timer?.cancel();
+    _timer = Timer(minPlay, () => _played = true);
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _begin(route);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _begin(newRoute);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route.settings.name != settings.name) return;
+    _timer?.cancel();
+    if (!_played || route is! TransitionRoute) return;
+    // Waits until the home screen has slid into place.
+    route.completed.then((_) {
+      final home = previousRoute is ModalRoute
+          ? previousRoute.subtreeContext
+          : null;
+      if (home != null && home.mounted) AfterGame._invite(home);
+    });
   }
 }
 
