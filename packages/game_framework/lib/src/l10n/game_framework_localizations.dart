@@ -104,6 +104,12 @@ class GameFrameworkLocalizations {
   String get followBody => _t('followBody');
   String get followButton => _t('followButton');
   String get followLater => _t('followLater');
+  String get usageLink => _t('usageLink');
+  String get usageTitle => _t('usageTitle');
+  String get usageBody => _t('usageBody');
+  String get usageYes => _t('usageYes');
+  String get usageNo => _t('usageNo');
+  String get usagePolicy => _t('usagePolicy');
 }
 
 // =============================================================================
@@ -179,6 +185,12 @@ const Map<String, Map<String, String>> _strings = {
     'followBody': 'It\'s completely free, with no ads. Following us on Instagram is a great way to support it, and you get new puzzles too.',
     'followButton': 'Follow on Instagram',
     'followLater': 'Not now',
+    'usageLink': 'Usage data',
+    'usageTitle': 'Help us improve the game?',
+    'usageBody': 'May we collect usage data, such as whether a game was finished or a connection failed? It goes to Google Analytics with a random ID, never your name. The game works the same either way, and you can change your mind on the home screen.',
+    'usageYes': 'Allow',
+    'usageNo': 'Don\'t allow',
+    'usagePolicy': 'Privacy policy',
   },
   // -------------------------------------------------------------------------
   'zh': {
@@ -223,6 +235,12 @@ const Map<String, Map<String, String>> _strings = {
     'followBody': '游戏完全免费，没有广告。在 Instagram 上关注我们就是最好的支持，还能看到新谜题。',
     'followButton': '在 Instagram 上关注',
     'followLater': '以后再说',
+    'usageLink': '使用数据',
+    'usageTitle': '愿意帮助我们改进游戏吗？',
+    'usageBody': '我们可以收集使用数据吗？例如对局是否完成、连接是否失败。数据会连同一个随机 ID 发送到 Google Analytics，绝不包含你的名字。无论如何选择，游戏功能都一样，你也可以随时在主屏幕上更改。',
+    'usageYes': '允许',
+    'usageNo': '不允许',
+    'usagePolicy': '隐私政策',
   },
   // -------------------------------------------------------------------------
   'hi': {
@@ -267,6 +285,12 @@ const Map<String, Map<String, String>> _strings = {
     'followBody': 'यह पूरी तरह मुफ़्त है और इसमें कोई विज्ञापन नहीं है। Instagram पर फ़ॉलो करके हमारा साथ दें और नई पहेलियाँ भी पाएँ।',
     'followButton': 'Instagram पर फ़ॉलो करें',
     'followLater': 'अभी नहीं',
+    'usageLink': 'उपयोग डेटा',
+    'usageTitle': 'गेम को बेहतर बनाने में मदद करेंगे?',
+    'usageBody': 'क्या हम उपयोग डेटा इकट्ठा कर सकते हैं, जैसे गेम पूरा हुआ या कनेक्शन नहीं बना? यह एक रैंडम आईडी के साथ Google Analytics को जाता है, आपका नाम कभी नहीं। गेम दोनों स्थितियों में एक जैसा चलता है, और आप होम स्क्रीन पर अपना फ़ैसला बदल सकते हैं।',
+    'usageYes': 'अनुमति दें',
+    'usageNo': 'अनुमति न दें',
+    'usagePolicy': 'गोपनीयता नीति',
   },
   // -------------------------------------------------------------------------
   'es': {
@@ -312,6 +336,12 @@ const Map<String, Map<String, String>> _strings = {
     'followBody': 'Es totalmente gratis y sin anuncios. Seguirnos en Instagram es una gran forma de apoyarlo, y además verás nuevos retos.',
     'followButton': 'Seguir en Instagram',
     'followLater': 'Ahora no',
+    'usageLink': 'Datos de uso',
+    'usageTitle': '¿Nos ayudas a mejorar el juego?',
+    'usageBody': '¿Podemos recopilar datos de uso, por ejemplo si una partida se terminó o si falló la conexión? Se envían a Google Analytics con un identificador aleatorio, nunca con tu nombre. El juego funciona igual en ambos casos y puedes cambiar de opinión en la pantalla de inicio.',
+    'usageYes': 'Permitir',
+    'usageNo': 'No permitir',
+    'usagePolicy': 'Política de privacidad',
   },
   // -------------------------------------------------------------------------
   'fr': {
@@ -360,6 +390,12 @@ const Map<String, Map<String, String>> _strings = {
     'followBody': 'Il est entièrement gratuit et sans publicité. Nous suivre sur Instagram est une belle façon de le soutenir, avec de nouvelles énigmes en prime.',
     'followButton': 'Suivre sur Instagram',
     'followLater': 'Plus tard',
+    'usageLink': 'Données d\'utilisation',
+    'usageTitle': 'Nous aider à améliorer le jeu ?',
+    'usageBody': 'Pouvons-nous recueillir des données d\'utilisation, par exemple si une partie a été terminée ou si une connexion a échoué ? Elles sont envoyées à Google Analytics avec un identifiant aléatoire, jamais votre nom. Le jeu fonctionne de la même façon dans les deux cas, et vous pouvez changer d\'avis sur l\'écran d\'accueil.',
+    'usageYes': 'Autoriser',
+    'usageNo': 'Ne pas autoriser',
+    'usagePolicy': 'Politique de confidentialité',
   },
   // -------------------------------------------------------------------------
   'ar': {
@@ -404,6 +440,12 @@ const Map<String, Map<String, String>> _strings = {
     'followBody': 'اللعبة مجانية بالكامل وبلا إعلانات. متابعتنا على إنستغرام طريقة رائعة لدعمها، وستصلك ألغاز جديدة أيضًا.',
     'followButton': 'تابعنا على إنستغرام',
     'followLater': 'ليس الآن',
+    'usageLink': 'بيانات الاستخدام',
+    'usageTitle': 'هل تساعدنا في تحسين اللعبة؟',
+    'usageBody': 'هل يمكننا جمع بيانات الاستخدام، مثل اكتمال اللعبة أو فشل الاتصال؟ تُرسل إلى Google Analytics مع معرّف عشوائي، ولا تتضمن اسمك أبدًا. تعمل اللعبة بالطريقة نفسها في الحالتين، ويمكنك تغيير رأيك من الشاشة الرئيسية.',
+    'usageYes': 'السماح',
+    'usageNo': 'عدم السماح',
+    'usagePolicy': 'سياسة الخصوصية',
   },
   // -------------------------------------------------------------------------
   'bn': {
@@ -448,6 +490,12 @@ const Map<String, Map<String, String>> _strings = {
     'followBody': 'এটি সম্পূর্ণ বিনামূল্যে, কোনো বিজ্ঞাপন নেই। Instagram-এ ফলো করে আমাদের পাশে থাকুন, নতুন ধাঁধাও পাবেন।',
     'followButton': 'Instagram-এ ফলো করুন',
     'followLater': 'এখন না',
+    'usageLink': 'ব্যবহারের তথ্য',
+    'usageTitle': 'গেমটি আরও ভালো করতে সাহায্য করবেন?',
+    'usageBody': 'আমরা কি ব্যবহারের তথ্য সংগ্রহ করতে পারি, যেমন খেলা শেষ হয়েছে কি না বা সংযোগ ব্যর্থ হয়েছে কি না? এটি একটি এলোমেলো আইডি সহ Google Analytics-এ যায়, আপনার নাম কখনোই নয়। দুই ক্ষেত্রেই গেম একইভাবে চলে, আর হোম স্ক্রিনে আপনি সিদ্ধান্ত বদলাতে পারবেন।',
+    'usageYes': 'অনুমতি দিন',
+    'usageNo': 'অনুমতি দেবেন না',
+    'usagePolicy': 'গোপনীয়তা নীতি',
   },
   // -------------------------------------------------------------------------
   'ru': {
@@ -492,6 +540,12 @@ const Map<String, Map<String, String>> _strings = {
     'followBody': 'Она полностью бесплатная и без рекламы. Подписка на нас в Instagram — отличная поддержка, а ещё там новые задачи.',
     'followButton': 'Подписаться в Instagram',
     'followLater': 'Не сейчас',
+    'usageLink': 'Данные об использовании',
+    'usageTitle': 'Поможете улучшить игру?',
+    'usageBody': 'Можно ли нам собирать данные об использовании, например была ли партия доиграна и удалось ли подключиться? Они отправляются в Google Analytics со случайным идентификатором, без вашего имени. Игра работает одинаково в любом случае, а изменить решение можно на главном экране.',
+    'usageYes': 'Разрешить',
+    'usageNo': 'Не разрешать',
+    'usagePolicy': 'Политика конфиденциальности',
   },
   // -------------------------------------------------------------------------
   'pt': {
@@ -537,6 +591,12 @@ const Map<String, Map<String, String>> _strings = {
     'followBody': 'Ele é totalmente grátis e sem anúncios. Seguir a gente no Instagram é uma ótima forma de apoiar, e você ainda recebe novos desafios.',
     'followButton': 'Seguir no Instagram',
     'followLater': 'Agora não',
+    'usageLink': 'Dados de uso',
+    'usageTitle': 'Quer nos ajudar a melhorar o jogo?',
+    'usageBody': 'Podemos coletar dados de uso, por exemplo se uma partida terminou ou se a conexão falhou? Eles vão para o Google Analytics com um identificador aleatório, nunca com o seu nome. O jogo funciona igual nos dois casos, e você pode mudar de ideia na tela inicial.',
+    'usageYes': 'Permitir',
+    'usageNo': 'Não permitir',
+    'usagePolicy': 'Política de privacidade',
   },
   // -------------------------------------------------------------------------
   'id': {
@@ -583,6 +643,12 @@ const Map<String, Map<String, String>> _strings = {
     'followBody': 'Game ini sepenuhnya gratis dan tanpa iklan. Mengikuti kami di Instagram adalah dukungan besar, dan kamu juga dapat teka-teki baru.',
     'followButton': 'Ikuti di Instagram',
     'followLater': 'Nanti saja',
+    'usageLink': 'Data penggunaan',
+    'usageTitle': 'Bantu kami menyempurnakan game?',
+    'usageBody': 'Bolehkah kami mengumpulkan data penggunaan, misalnya apakah permainan selesai atau koneksi gagal? Data dikirim ke Google Analytics dengan ID acak, tidak pernah dengan namamu. Game berjalan sama saja apa pun pilihanmu, dan kamu bisa mengubahnya di layar utama.',
+    'usageYes': 'Izinkan',
+    'usageNo': 'Jangan izinkan',
+    'usagePolicy': 'Kebijakan privasi',
   },
   // -------------------------------------------------------------------------
   'de': {
@@ -627,6 +693,12 @@ const Map<String, Map<String, String>> _strings = {
     'followBody': 'Es ist komplett kostenlos und ohne Werbung. Wenn du uns auf Instagram folgst, unterstützt du uns und bekommst neue Rätsel.',
     'followButton': 'Auf Instagram folgen',
     'followLater': 'Nicht jetzt',
+    'usageLink': 'Nutzungsdaten',
+    'usageTitle': 'Hilfst du uns, das Spiel zu verbessern?',
+    'usageBody': 'Dürfen wir Nutzungsdaten erfassen, zum Beispiel ob eine Partie beendet wurde oder eine Verbindung fehlschlug? Sie gehen mit einer zufälligen ID an Google Analytics, nie mit deinem Namen. Das Spiel funktioniert in beiden Fällen gleich, und du kannst deine Wahl auf dem Startbildschirm ändern.',
+    'usageYes': 'Erlauben',
+    'usageNo': 'Nicht erlauben',
+    'usagePolicy': 'Datenschutzerklärung',
   },
   // -------------------------------------------------------------------------
   'tr': {
@@ -672,5 +744,11 @@ const Map<String, Map<String, String>> _strings = {
     'followBody': 'Tamamen ücretsiz, reklam da yok. Destek olmak istersen bizi Instagram\'da takip et, yeni bulmacalar da orada.',
     'followButton': 'Instagram\'da takip et',
     'followLater': 'Şimdi değil',
+    'usageLink': 'Kullanım verisi',
+    'usageTitle': 'Oyunu geliştirmemize yardım eder misin?',
+    'usageBody': 'Oyunun bitip bitmediği ya da bağlantının kurulup kurulamadığı gibi kullanım verilerini toplayabilir miyiz? Bunlar rastgele bir kimlikle Google Analytics\'e gider, adın asla gitmez. Oyun iki durumda da aynı çalışır, kararını ana ekrandan değiştirebilirsin.',
+    'usageYes': 'İzin ver',
+    'usageNo': 'İzin verme',
+    'usagePolicy': 'Gizlilik politikası',
   },
 };

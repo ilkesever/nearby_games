@@ -66,6 +66,7 @@ class _LocalGameScreenState extends State<LocalGameScreen> {
   }
 
   void _startNextGame() {
+    Usage.gameStarted('local');
     setState(() {
       // Winner skips opening roll and starts directly in rolling phase
       _state = BackgammonState.initial(startingColor: _lastWinner!);
@@ -75,6 +76,7 @@ class _LocalGameScreenState extends State<LocalGameScreen> {
   }
 
   void _resetMatch() {
+    Usage.gameStarted('local');
     setState(() {
       _whiteScore = 0;
       _blackScore = 0;

@@ -27,7 +27,7 @@ packages/
   game_framework/  — shared game abstractions (engine, session, player, state)
 ```
 
-All three apps: BLE-only multiplayer (no server, no internet), pass-and-play local mode, 12 languages (Arabic, Bengali, Chinese, English, French, German, Hindi, Indonesian, Portuguese, Russian, Spanish, Turkish), Fastlane for App Store + Google Play.
+All three apps: BLE-only multiplayer (no server, no internet needed; only usage data goes online), pass-and-play local mode, 12 languages (Arabic, Bengali, Chinese, English, French, German, Hindi, Indonesian, Portuguese, Russian, Spanish, Turkish), Fastlane for App Store + Google Play.
 
 When touching BLE or session lifecycle → `packages/`. When touching game rules, UI, or l10n → `apps/`.
 
@@ -47,6 +47,13 @@ Core abstractions in `packages/game_framework/lib/src/`:
 - `session.makeMove(move)` — validates locally, then sends via BLE
 
 **Key principle:** the framework handles communication; the engine handles rules. Keep game logic out of `GameSession`.
+
+# Usage data
+
+`packages/game_framework/lib/src/usage.dart` is the only place that talks to Firebase Analytics.
+- Never record names, device names or error texts. A new event or detail must also fit `docs/privacy-policy.html` and the stores' privacy forms.
+- Nothing may start before the player agrees in Europe; the native projects keep collection off (`Info.plist`, `AndroidManifest.xml`) until the app allows it.
+- Without a Firebase project in the build it records nothing and the apps work as before.
 
 # Fastlane
 

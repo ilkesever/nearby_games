@@ -49,12 +49,14 @@ class _LocalGameScreenState extends State<LocalGameScreen> {
   }
 
   void _startNextGame() {
+    Usage.gameStarted('local');
     setState(() {
       _state = _engine.initialState;
     });
   }
 
   void _resetMatch() {
+    Usage.gameStarted('local');
     setState(() {
       _whiteScore = 0;
       _blackScore = 0;
