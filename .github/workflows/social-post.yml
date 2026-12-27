@@ -2,10 +2,10 @@ name: Instagram post
 
 on:
   schedule:
-    # 18:07 Berlin in summer and in winter. publish.py skips the run that comes
-    # too early, and the one that finds today's post already out.
-    - cron: "7 16 * * *"
-    - cron: "7 17 * * *"
+    # From 18:07 Berlin, summer and winter. GitHub starts scheduled runs late or
+    # not at all, so there are several tries. publish.py skips a run that comes
+    # too early, and every one that finds today's post already out.
+    - cron: "7 16-21 * * *"
   workflow_dispatch:
     inputs:
       mode:

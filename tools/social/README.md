@@ -22,7 +22,7 @@ Open `preview.html` in the output folder to review the images and captions.
 ## Publishing
 
 `.github/workflows/social-post.yml` publishes one day of content every day at
-18:07 Berlin time, in order, from `content/week*.json` here and on the `social` branch.
+18:07 Berlin time (or up to a few hours later, when GitHub is slow), in order, from `content/week*.json` here and on the `social` branch.
 
 - **Switch:** scheduled runs do nothing until the repository variable
   `SOCIAL_ENABLED` is `true`. Any other value pauses them.
