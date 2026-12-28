@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import plan
+import promo
 import reel
 import rules
 
@@ -30,6 +31,10 @@ class PlanTest(unittest.TestCase):
             fens += [d["fen"] for d in week if "fen" in d]
             history += week
         self.assertEqual(len(fens), len(set(fens)))
+        promos = [d["promo"] for d in history if "promo" in d]
+        self.assertEqual(set(plan.PROMOS), set(promo.PROMOS))
+        for n in range(len(promos) - 5):  # all six before one comes back
+            self.assertEqual(len(set(promos[n:n + 6])), 6)
 
     def test_every_mate_can_be_filmed(self):
         for entry in plan.load(plan.HERE / "pools/chess.json"):

@@ -18,6 +18,9 @@ HERE = Path(__file__).parent
 DAYS_LEFT = 3
 WORDS = {2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven"}
 
+# In the order they are shown, one a week. See promo.py.
+PROMOS = ["duel_chess", "one_phone_checkers", "flight_chess", "duel_backgammon", "duel_checkers", "one_phone_chess"]
+
 TAGS = {
     "chess": "#chess #chesspuzzle #chesstactics #boardgames",
     "backgammon": "#backgammon #tavla #backgammonstrategy #boardgames",
@@ -172,6 +175,10 @@ def new_week(history, rng):
             day["caption"] = rng.choice(texts)
             said.add(day["caption"])
         finish(day, day["caption"])
+    # The day after the moment has no puzzle to solve in its reel.
+    shown = [d["promo"] for d in history if "promo" in d]
+    days[3]["promo"] = next((p for p in PROMOS if p not in shown),
+                            min(PROMOS, key=lambda p: len(shown) - shown[::-1].index(p) if p in shown else 0))
     return days
 
 

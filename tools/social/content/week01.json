@@ -44,7 +44,8 @@
     "alt": "Phone settings: Airplane Mode on, Wi-Fi off, Bluetooth on."
   },
   {
-    "day": 6, "kind": "chess", "game": "chess",
+    "day": 6,
+    "promo": "duel_chess", "kind": "chess", "game": "chess",
     "headline": "Mate in 2.",
     "sub": "White to move. Morphy found it in Paris, 1858.",
     "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 0", "line": ["Qb8+", "Nxb8", "Rd8#"],

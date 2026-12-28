@@ -65,6 +65,8 @@ CSS = """
 .ph em{position:absolute;top:20px;left:50%;width:104px;height:28px;margin-left:-52px;border-radius:20px;background:#0d0807}
 .ph b{display:block;font-size:35px;height:46px;line-height:46px}
 .dot{position:absolute;width:44px;height:44px;border-radius:50%;background:#4aa3ff;box-shadow:0 0 0 14px rgba(74,163,255,.35);opacity:0}
+.roll{position:absolute;top:905px;width:460px;display:flex;gap:18px;justify-content:center;opacity:0;margin-top:300px}.roll.w{left:20px}.roll.b{left:506px}
+.roll rect{stroke:#8d6e63;stroke-width:6}
 .promo .settings{position:absolute;left:40px;top:560px;width:900px;margin:0}
 .promo .settings li{height:200px}
 #end{position:absolute;inset:0;opacity:0;background:var(--bg);padding:380px 60px 0;width:1080px;height:1920px}
@@ -128,37 +130,110 @@ def play_chess(film, at, prefix, piece, move, gone, flipped):
         film.add(at + reel.SLIDE - 0.1, prefix + gone, 0.1, remove=True)
 
 
-def duel(draw):
-    """Every move made on one phone appears on the other."""
-    film = Film()
+def chess_game(draw):
+    """(boards by side, turns, last words). A turn is [(side, piece, move, captured)], for both phones."""
     moves, board = chess_moves(["e4", "e5", "Qh5", "Nc6", "Bc4", "Nf6", "Qxf7#"])
     if not board.is_checkmate():
         raise ValueError("duel: no mate")
-    t = 1.6
-    for n, (piece, move, gone) in enumerate(moves):
-        white = n % 2 == 0
-        here, there = ("w", "b") if white else ("b", "w")
-        play_chess(film, t, here, piece, move, gone, here == "b")
-        film.add(t + 0.25, "dot", 0.1, opacity=[0, 1])
-        film.add(t + 0.3, "dot", 0.45, left=[230, 706] if white else [706, 230])
-        film.add(t + PHONE + 0.1, "dot", 0.1, opacity=[1, 0])
-        play_chess(film, t + PHONE, there, piece, move, gone, there == "b")
-        last = n == len(moves) - 1
-        for side in "wb":
-            turn = "Checkmate" if last else "Your turn" if (side == "b") == white else "Their turn"
-            film.add(t + PHONE + 0.3, f"{side}_turn", 0.05, text=turn)
-        t += 1.65
-    body = words(film, (0, "Two phones.<br>No internet.", "Every move goes over Bluetooth."),
-                 (t - 1.0, "Checkmate.", "Rematch?"))
-    end = ending(film, t + 1.1, draw.uri, draw.ASSETS)
+    turns = []
+    for piece, move, gone in moves:
+        x = 100 * (chess.square_file(move.to_square) - chess.square_file(move.from_square))
+        y = 100 * (chess.square_rank(move.from_square) - chess.square_rank(move.to_square))
+        turns.append(([{"w": (piece, [x, y], gone), "b": (piece, [-x, -y], gone)}], None))
     start = chess.Board()
-    size = (20, 560, 460, 860), (506, 560, 460, 860)
-    body += phone("w", named(draw.chess_board(start), "w"), size[0], "Your turn")
-    body += phone("b", named(draw.chess_board(start, flipped=True), "b"), size[1], "Their turn")
-    return "chess", film, body + '<i class="dot" id="dot" style="left:230px;top:1395px"></i>' + end
+    return {"w": draw.chess_board(start), "b": draw.chess_board(start, flipped=True)}, turns, ("Checkmate.", "Rematch?")
 
 
-def flight(draw):
+def checkers_moves():
+    """An opening with two exchanges, checked move by move. [(piece id, move, captured id)]"""
+    sides = set(range(31, 51)), set(range(1, 21))
+    ids, out = {s: f"p{s}" for s in range(1, 51)}, []
+    for n, (a, b, over) in enumerate([(32, 28, None), (19, 23, None), (28, 19, 23), (14, 23, 19)]):
+        mine, theirs = sides[n % 2], sides[1 - n % 2]
+        (r0, c0), (r1, c1) = rules.rowcol(a), rules.rowcol(b)
+        legal = (a in mine and b not in mine | theirs and abs(r1 - r0) == abs(c1 - c0) == (2 if over else 1)
+                 and (over or (r1 < r0) == (n % 2 == 0)))
+        if not legal or (over and (over not in theirs or rules.rowcol(over) != ((r0 + r1) / 2, (c0 + c1) / 2))):
+            raise ValueError(f"{a}-{b} is not a legal move")
+        out.append((ids[a], [(c1 - c0) * 100, (r1 - r0) * 100], ids[over] if over else None))
+        mine.remove(a)
+        mine.add(b)
+        theirs.discard(over)
+        ids[b] = ids[a]
+    return out
+
+
+def checkers_game(draw):
+    # Unlike the other two apps, this one shows both players the same side up.
+    turns = [([{"w": m, "b": m}], None) for m in checkers_moves()]
+    board = draw.checkers_board(range(31, 51), range(1, 21))
+    return {"w": board, "b": board}, turns, ("Your move.", "Bring a friend.")
+
+
+def backgammon_game(draw):
+    """Three opening rolls. The second player's app shows point 24 where the first has point 1."""
+    position = rules.bg_position({})
+    start = {side: dict(points) for side, points in position.items()}
+    ids = {p: [f"{p}_{n}" for n in range(count)] for points in position.values() for p, count in points.items()}
+    turns = []
+    for n, (dice, play) in enumerate([([3, 1], [(8, 5), (6, 5)]), ([4, 2], [(17, 21), (19, 21)]), ([6, 1], [(13, 7), (8, 7)])]):
+        turned = lambda points: {25 - p: c for p, c in points.items()}  # noqa: E731
+        view = position if n % 2 == 0 else {"white": turned(position["black"]), "black": turned(position["white"])}
+        rules.check_backgammon({"position": view, "dice": dice, "play": play if n % 2 == 0 else [(25 - a, 25 - b) for a, b in play]})
+        mine, moves = position["white" if n % 2 == 0 else "black"], []
+        for a, b in play:
+            name = ids[a].pop()
+            (x0, y0), (x1, y1) = draw.bg_centre(a, len(ids[a])), draw.bg_centre(b, len(ids.setdefault(b, [])))
+            ids[b].append(name)
+            mine[a] -= 1
+            mine[b] = mine.get(b, 0) + 1
+            point, place = name.split("_")
+            moves.append({"w": (f"p{name}", [x1 - x0, y1 - y0], None),
+                          "b": (f"p{25 - int(point)}_{place}", [x1 - x0, y0 - y1], None)})
+        for side in position:
+            position[side] = {p: c for p, c in position[side].items() if c}
+        turns.append((moves, dice))
+    mirrored = {side: {25 - p: c for p, c in points.items()} for side, points in start.items()}
+    return {"w": draw.backgammon_board(start), "b": draw.backgammon_board(mirrored)}, turns, ("One more<br>game?", "There's always one more.")
+
+
+GAMES = {"chess": chess_game, "checkers": checkers_game, "backgammon": backgammon_game}
+
+
+def duel(draw, game):
+    """Every move made on one phone appears on the other."""
+    film = Film()
+    boards, turns, last_words = GAMES[game](draw)
+    t, pause, dice = 1.6, 1.65 if game == "chess" else 1.9, ""
+    for n, (moves, roll) in enumerate(turns):
+        here, there = ("w", "b") if n % 2 == 0 else ("b", "w")
+        if roll:
+            for side in "wb":
+                dice += (f'<div id="{side}dice{n}" class="roll {side}">' + "".join(draw.die(d, 84) for d in roll) + "</div>")
+                film.show(t - 0.45 if n else 0.5, f"{side}dice{n}", t + pause * len(moves) - 0.75 if n + 1 < len(turns) else None)
+        for m, move in enumerate(moves):
+            for side, at in ((here, t), (there, t + PHONE)):
+                piece, way, gone = move[side]
+                film.add(at, side + piece, knock=True, move=way)
+                if gone:
+                    film.add(at + reel.SLIDE - 0.1, side + gone, 0.1, remove=True)
+            film.add(t + 0.25, "dot", 0.1, opacity=[0, 1])
+            film.add(t + 0.3, "dot", 0.45, left=[230, 706] if here == "w" else [706, 230])
+            film.add(t + PHONE + 0.1, "dot", 0.1, opacity=[1, 0])
+            if m == len(moves) - 1:
+                for side in "wb":
+                    mate = game == "chess" and n == len(turns) - 1
+                    turn = "Checkmate" if mate else "Your turn" if side == there else "Their turn"
+                    film.add(t + PHONE + 0.3, f"{side}_turn", 0.05, text=turn)
+            t += pause
+    body = words(film, (0, "Two phones.<br>No internet.", "Every move goes over Bluetooth."), (t - 1.0, *last_words))
+    end = ending(film, t + 1.1, draw.uri, draw.ASSETS)
+    for side, left, label in (("w", 20, "Your turn"), ("b", 506, "Their turn")):
+        body += phone(side, named(boards[side], side), (left, 560, 460, 860), label)
+    return game, film, body + dice + '<i class="dot" id="dot" style="left:230px;top:1395px"></i>' + end
+
+
+def flight(draw, game):
     """Airplane mode on, and the game goes on."""
     film = Film()
     film.add(1.3, "s0", 0.05, css="on", knock=True)
@@ -182,41 +257,39 @@ def flight(draw):
     return "chess", film, body + ending(film, t + 0.9, draw.uri, draw.ASSETS)
 
 
-def one_phone(draw):
+def one_phone(draw, game):
     """Pass and play: the phone is turned around after every move."""
     film = Film()
-    white, black = set(range(31, 51)), set(range(1, 21))
-    board = named(draw.checkers_board(sorted(white), sorted(black)), "c")
-    ids = {s: f"cp{s}" for s in white | black}
+    boards, turns, _ = GAMES[game](draw)
     t, angle = 1.5, 0
-    for n, (a, b, over) in enumerate([(32, 28, None), (19, 23, None), (28, 19, 23), (14, 23, 19)]):
-        mine, theirs = (white, black) if n % 2 == 0 else (black, white)
-        (r0, c0), (r1, c1) = rules.rowcol(a), rules.rowcol(b)
-        middle = ((r0 + r1) / 2, (c0 + c1) / 2)
-        legal = abs(r1 - r0) == abs(c1 - c0) == (2 if over else 1) and b not in white | black and a in mine
-        if not legal or (over and (over not in theirs or rules.rowcol(over) != middle)):
-            raise ValueError(f"{a}-{b} is not a legal move")
-        film.add(t, ids[a], knock=True, move=[(c1 - c0) * 100, (r1 - r0) * 100])
-        mine.remove(a)
-        mine.add(b)
-        ids[b] = ids.pop(a)
-        if over:
-            film.add(t + reel.SLIDE - 0.1, ids.pop(over), 0.1, remove=True)
-            theirs.remove(over)
+    for [move], _ in turns[:4]:
+        piece, way, gone = move["w"]
+        film.add(t, "c" + piece, knock=True, move=way)
+        if gone:
+            film.add(t + reel.SLIDE - 0.1, "c" + gone, 0.1, remove=True)
         film.add(t + 0.75, "c", 0.6, turn=[angle, angle + 180])
         angle += 180
         t += 1.85
     body = words(film, (0, "One phone<br>is enough.", "Play. Turn it around. Play."))
-    body += phone("c", board, (270, 625, 540, 770), "")
-    return "checkers", film, body + ending(film, t + 0.2, draw.uri, draw.ASSETS)
+    body += phone("c", named(boards["w"], "c"), (270, 625, 540, 770), "")
+    return game, film, body + ending(film, t + 0.2, draw.uri, draw.ASSETS)
 
 
-PROMOS = {"duel": duel, "flight": flight, "one_phone": one_phone}
+# name: (scene, game, caption). plan.py shows them in this order, one a week.
+PROMOS = {
+    "duel_chess": (duel, "chess", "Your move travels over Bluetooth to the phone across the table. No Wi-Fi, no signal, no accounts."),
+    "one_phone_checkers": (one_phone, "checkers", "Only one phone between you? Pass and play. Make your move, turn it around, try not to look worried."),
+    "flight_chess": (flight, "chess", "Airplane mode is on and the game goes on. Who gets the window seat, winner or loser?"),
+    "duel_backgammon": (duel, "backgammon", "Two phones, one board, and the dice never end up under the sofa. It all runs over Bluetooth."),
+    "duel_checkers": (duel, "checkers", "Two phones and Bluetooth. That's the whole list. Who would you play first?"),
+    "one_phone_chess": (one_phone, "chess", "One phone, two players, no excuses. Pass and play works anywhere you can sit down."),
+}
 
 
 def film(page, name, target):
     import render as draw
-    game, movie, body = PROMOS[name](draw)
+    scene, game, _ = PROMOS[name]
+    game, movie, body = scene(draw, game)
     movie.steps.sort(key=lambda s: s["at"])
     page.set_viewport_size({"width": 1080, "height": 1920})
     html = draw.page_html({"game": game, "kind": "promo"}, True, body=CSS + body + f"<script>{SCRIPT % json.dumps(movie.steps)}</script>")
