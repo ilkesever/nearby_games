@@ -2,10 +2,10 @@ name: Instagram post
 
 on:
   schedule:
-    # From 18:07 Berlin, summer and winter. GitHub starts scheduled runs late or
-    # not at all, so there are several tries. publish.py skips a run that comes
-    # too early, and every one that finds today's post already out.
-    - cron: "7 16-21 * * *"
+    # A post is due at 18:00 Berlin. GitHub has started runs four to eleven hours
+    # late, or not at all, so there are many tries, some of them early on purpose.
+    # The first one after 18:00 posts, even after midnight; the others stop at once.
+    - cron: "7 6-23 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -35,10 +35,19 @@ jobs:
         with:
           python-version: "3.13"
 
-      # No secrets here: this step runs third-party packages.
-      - name: Draw images
+      - name: Is a post due?
+        id: due
         run: |
           git clone --quiet --depth=1 --branch social "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/public"
+          due="$(python tools/social/publish.py --due "$RUNNER_TEMP/public/published.json")"
+          [ "$GITHUB_EVENT_NAME" = schedule ] || due=true
+          echo "now=$due" >> "$GITHUB_OUTPUT"
+          echo "::notice::post due: $due"
+
+      # No secrets here: this step runs third-party packages.
+      - name: Draw images
+        if: steps.due.outputs.now == 'true'
+        run: |
           pip install --quiet -r tools/social/requirements.txt
           playwright install --with-deps chromium > /dev/null
           command -v ffmpeg > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
@@ -49,6 +58,7 @@ jobs:
           done < "$RUNNER_TEMP/pending.txt"
 
       - name: Publish
+        if: steps.due.outputs.now == 'true'
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           GH_TOKEN: ${{ github.token }}
@@ -62,7 +72,11 @@ jobs:
         env:
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-        run: python tools/social/mail.py failed "Instagram paylaşımı başarısız"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # One email per problem, not one per try.
+          before="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/social-post.yml/runs?status=completed&per_page=1" --jq '.workflow_runs[0].conclusion' || true)"
+          [ "$before" = failure ] || python tools/social/mail.py failed "Instagram paylaşımı başarısız"
 
   # GitHub pauses schedules in public repos after 60 days without activity.
   keepalive:

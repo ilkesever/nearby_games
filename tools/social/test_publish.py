@@ -1,4 +1,5 @@
 """Runs publish.py against a fake Instagram: python -m unittest discover tools/social"""
+import datetime
 import json
 import os
 import subprocess
@@ -102,14 +103,35 @@ class PublishTest(unittest.TestCase):
         sys.path.insert(0, str(Path(SCRIPT).parent))
         import publish
         state = type("S", (), {})()
-        state.data = {f"week01/day01_{k}.jpg": {"published": "2026-01-01T18:00:00"} for k in ("post", "story")}
+        state.data = {f"week01/day01_{k}.jpg": {"published": "2026-01-01T18:07:00+01:00"} for k in ("post", "story")}
         state.done = lambda key: "published" in state.data.get(key, {})
         file = self.dir / "rendered/week01/posts.json"
         days = json.loads(file.read_text())
         days[0]["images"].append({"file": "day01_reel.mp4"})
         file.write_text(json.dumps(days))
-        for today, expected in (("2026-01-01", 1), ("2026-01-02", 2)):
-            self.assertEqual(publish.next_day(self.dir / "rendered", state, today)[1]["day"], expected)
+        for now, expected in (("2026-01-02T03:00:00", 1), ("2026-01-02T18:07:00", 2)):
+            start = publish.slot(datetime.datetime.fromisoformat(now).replace(tzinfo=publish.ZONE))
+            self.assertEqual(publish.next_day(self.dir / "rendered", state, start)[1]["day"], expected)
+
+    def test_a_late_run_still_posts_for_the_evening_before(self):
+        sys.path.insert(0, str(Path(SCRIPT).parent))
+        import publish
+        post, story = "week01/day02_post.jpg", "week01/day02_story.jpg"
+        done = {post: {"published": "2026-12-27T21:14:49+01:00"}, story: {"published": "2026-12-27T21:14:57+01:00"}}
+        for now, due in (("2026-12-28T01:57", False), ("2026-12-28T17:59", False), ("2026-12-28T18:07", True),
+                         ("2026-12-29T01:57", True), ("2026-12-29T11:00", True)):
+            now = datetime.datetime.fromisoformat(now).replace(tzinfo=publish.ZONE)
+            self.assertEqual(publish.is_due(done, now), due, now)
+        night = datetime.datetime(2026, 12, 28, 1, 57, tzinfo=publish.ZONE)
+        self.assertTrue(publish.is_due({**done, "week01/day02_reel.mp4": {}}, night))
+        # A reel that was refused days ago is over.
+        self.assertFalse(publish.is_due({**done, "week01/day01_reel.mp4": {"container": "1"}}, night))
+        self.assertTrue(publish.is_due({}, night))
+
+    def test_scheduled_runs_post_once(self):
+        for _ in range(3):
+            self.assertEqual(self.run_job(event="schedule"), 0)
+        self.assertEqual(self.server.posts, ["day01_post.jpg", "day01_story.jpg"])
 
     def test_check_never_posts(self):
         self.assertEqual(self.run_job("--check"), 0)
