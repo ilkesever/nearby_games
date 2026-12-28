@@ -66,18 +66,37 @@ class State:
         return "published" in self.data.get(key, {})
 
 
-def next_day(rendered, state, today):
+def slot(now):
+    """When the current day's post was due: the last 18:00 in Berlin.
+
+    GitHub may start a run many hours late, even after midnight. Such a run still
+    belongs to the evening before, so nothing here goes by the calendar day.
+    """
+    due = now.replace(hour=HOUR, minute=0, second=0, microsecond=0)
+    return due if due <= now else due - datetime.timedelta(days=1)
+
+
+def since(entry, start):
+    return "published" in entry and datetime.datetime.fromisoformat(entry["published"]) >= start
+
+
+def is_due(data, now):
+    """False once a day has been published for the current slot, all of it."""
+    begun = {key.split("_")[0] for key, e in data.items() if since(e, slot(now))}
+    return not begun or any("published" not in e for key, e in data.items() if key.split("_")[0] in begun)
+
+
+def next_day(rendered, state, start):
     """The first day that is not fully published, as (folder, day).
 
-    A reel that Instagram refuses is retried on the same day only, so that it
+    A reel that Instagram refuses is retried until the next day is due only, so that it
     cannot hold up the days after it.
     """
     for week in sorted(p for p in Path(rendered).iterdir() if p.is_dir()):
         for day in json.loads((week / "posts.json").read_text()):
             missing = [i for i in day["images"] if not state.done(f"{week.name}/{i['file']}")]
-            begun_today = any(state.data.get(f"{week.name}/{i['file']}", {}).get("published", "").startswith(today)
-                              for i in day["images"])
-            if any(not i["file"].endswith(".mp4") for i in missing) or (missing and begun_today):
+            begun_now = any(since(state.data.get(f"{week.name}/{i['file']}", {}), start) for i in day["images"])
+            if any(not i["file"].endswith(".mp4") for i in missing) or (missing and begun_now):
                 return week, day
     return None
 
@@ -123,17 +142,14 @@ def publish(state, key, image, caption, url, check):
 def main(rendered, folder, check=False):
     state, now = State(folder), datetime.datetime.now(ZONE)
     scheduled = os.environ.get("GITHUB_EVENT_NAME") == "schedule"
-    if scheduled and now.hour < HOUR:
-        return print(f"Too early: it is {now:%H:%M} in Berlin")
-    found = next_day(rendered, state, f"{now:%Y-%m-%d}")
+    found = next_day(rendered, state, slot(now))
     if not found:
         sys.exit("::error::No content left to publish. Run the Instagram week planner.")
     week, day = found
     keys = [f"{week.name}/{i['file']}" for i in day["images"]]
     started = any(k in state.data for k in keys)
-    today = any(e.get("published", "").startswith(f"{now:%Y-%m-%d}") for e in state.data.values())
-    if scheduled and today and not started:
-        return print("Already published today")
+    if scheduled and not started and any(since(e, slot(now)) for e in state.data.values()):
+        return print("Already published")
 
     images = sorted(day["images"], key=lambda i: i["file"].endswith(".mp4"))  # reels last
     if check and not any(i["file"].endswith(".mp4") for i in images):
@@ -145,6 +161,9 @@ def main(rendered, folder, check=False):
     (state.folder / "media" / week.name).mkdir(parents=True)
     for image in images:
         shutil.copy(week / image["file"], state.folder / "media" / week.name)
+    if not check:
+        for key in keys:  # so that is_due sees what is still missing
+            state.data.setdefault(key, {})
     state.push(f"add images for {week.name} day {day['day']}")
     # Pinned to a commit, so a cached or changed file can never be served.
     base = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{state.git('rev-parse', 'HEAD')}/media"
@@ -155,5 +174,8 @@ def main(rendered, folder, check=False):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--due":  # for the workflow: is there anything to do at all?
+        record = json.loads(Path(sys.argv[2]).read_text())
+        sys.exit(print("true" if is_due(record, datetime.datetime.now(ZONE)) else "false"))
     arguments = [a for a in sys.argv[1:] if a != "--check"]
     main(*arguments, check="--check" in sys.argv)
