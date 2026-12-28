@@ -19,6 +19,10 @@ Open `preview.html` in the output folder to review the images and captions.
 - Chess pieces: see `apps/chess/assets/pieces/LICENSE.txt`. Font: Bricolage
   Grotesque, SIL Open Font License, see `fonts/LICENSE.txt`.
 
+- Once a week, on a day without a puzzle reel, a reel shows what the apps do
+  (`promo.py`). `"promo": "NAME"` on a day in the content file asks for one.
+  They are drawings: they may only show what the real apps do.
+
 ## Publishing
 
 `.github/workflows/social-post.yml` publishes one day of content every day at

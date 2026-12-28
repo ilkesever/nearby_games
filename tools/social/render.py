@@ -17,6 +17,8 @@ from pathlib import Path
 import chess
 from playwright.sync_api import sync_playwright
 
+import plan
+import promo
 import reel
 import rules
 
@@ -343,6 +345,10 @@ def main(source, out, reels=True):
         if len(re.findall(r"#\w+", day["caption"])) > 5:
             raise ValueError(f"day {day['day']}: more than 5 hashtags")
 
+    for before, day in zip(days, days[1:]):
+        if "promo" in day and "answer" in before:
+            raise ValueError(f"day {day['day']}: already has the reel of the day before")
+
     if "answer" in days[-1]:
         raise ValueError("the last day cannot be a puzzle: its answer would never be shown")
 
@@ -382,6 +388,11 @@ def main(source, out, reels=True):
                 images.append(shoot(f"{n}_story_answer", "Story: dünkü cevap", previous, True, True))
                 if reels:
                     images.append(film(f"{n}_reel", previous))
+            if "promo" in day and reels:
+                promo.film(page, day["promo"], out / f"{n}_reel.mp4")
+                _, game, words = promo.PROMOS[day["promo"]]
+                images.append({"file": f"{n}_reel.mp4", "label": "Reel: tanıtım", "alt": words,
+                               "caption": f"{words}\n\nFree on the App Store, link in bio.\n\n{plan.TAGS['moment']}"})
             images.append(shoot(f"{n}_story", "Story", day, True))
             items.append({"day": day["day"], "caption": day["caption"], "images": images})
             previous = day
