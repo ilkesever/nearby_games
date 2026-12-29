@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/game_framework_localizations.dart';
+import '../usage.dart';
 
 final Uri _instagram = Uri.parse('https://www.instagram.com/nearbygames.app/');
 
@@ -31,6 +32,7 @@ class FollowLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton.icon(
       onPressed: () async {
+        Usage.log('follow_link');
         if (await openInstagram()) await AfterGame.markFollowed();
       },
       icon: const Icon(Icons.extension_outlined, size: 18),
@@ -66,6 +68,7 @@ class RateLink extends StatelessWidget {
         : 'https://apps.apple.com/app/id$appStoreId?action=write-review';
     return TextButton.icon(
       onPressed: () async {
+        Usage.log('rate_link');
         if (await _open(Uri.parse(page))) await AfterGame.markRated();
       },
       icon: const Icon(Icons.star_outline, size: 18),
@@ -122,6 +125,7 @@ class AfterGame {
     BuildContext context, {
     bool Function()? stillOver,
   }) async {
+    Usage.gameFinished();
     await Future<void>.delayed(delay);
     if (!context.mounted || !_isOnTop(context)) return;
     if (!(stillOver?.call() ?? true)) return;
@@ -131,6 +135,7 @@ class AfterGame {
         _rested(prefs, _lastRatingKey, ratingPause) &&
         await _askForRating()) {
       await prefs.setInt(_lastRatingKey, DateTime.now().millisecondsSinceEpoch);
+      Usage.log('rate_asked');
       return;
     }
     if (context.mounted) await _invite(context);
@@ -146,6 +151,7 @@ class AfterGame {
     if (!context.mounted || !_isOnTop(context)) return;
     await prefs.setInt(_lastInviteKey, DateTime.now().millisecondsSinceEpoch);
     if (!context.mounted) return;
+    Usage.log('invite_shown');
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -174,6 +180,12 @@ class AfterGame {
 class GameRouteObserver extends NavigatorObserver {
   static const RouteSettings settings = RouteSettings(name: 'game');
 
+  /// For a game against another phone.
+  static const RouteSettings nearby = RouteSettings(
+    name: 'game',
+    arguments: 'nearby',
+  );
+
   /// Someone who only had a quick look is not asked whether they like the game.
   static const Duration minPlay = Duration(minutes: 1);
 
@@ -185,6 +197,7 @@ class GameRouteObserver extends NavigatorObserver {
     _played = false;
     _timer?.cancel();
     _timer = Timer(minPlay, () => _played = true);
+    Usage.gameStarted(route?.settings.arguments == 'nearby' ? 'nearby' : 'local');
   }
 
   @override
@@ -198,6 +211,7 @@ class GameRouteObserver extends NavigatorObserver {
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     if (route.settings.name != settings.name) return;
+    Usage.gameLeft();
     _timer?.cancel();
     if (!_played || route is! TransitionRoute) return;
     // Waits until the home screen has slid into place.
@@ -241,6 +255,7 @@ class _InviteSheet extends StatelessWidget {
             FilledButton(
               onPressed: () async {
                 Navigator.pop(context);
+                Usage.log('invite_opened');
                 if (await openInstagram()) await AfterGame.markFollowed();
               },
               style: FilledButton.styleFrom(

@@ -73,6 +73,7 @@ class _BackgammonGameScreenState extends State<BackgammonGameScreen> {
       });
     });
 
+    Usage.follow(_session);
     _session.statusStream.listen((status) {
       if (status != GameSessionStatus.gameOver) return;
       if (mounted) AfterGame.onGameCompleted(context);

@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:nearby_ble/nearby_ble.dart';
 
 import '../l10n/game_framework_localizations.dart';
+import '../usage.dart';
 
 /// Reusable lobby screen for discovering and connecting to nearby players.
 class LobbyScreen extends StatefulWidget {
@@ -42,6 +44,9 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   late AnimationController _pulseController;
 
+  final Stopwatch _searching = Stopwatch();
+  int _mostFound = 0;
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +63,7 @@ class _LobbyScreenState extends State<LobbyScreen>
       setState(() {
         _discoveredDevices.removeWhere((d) => d.id == device.id);
         _discoveredDevices.add(device);
+        _mostFound = max(_mostFound, _discoveredDevices.length);
       });
     });
 
@@ -69,6 +75,7 @@ class _LobbyScreenState extends State<LobbyScreen>
 
     _connectionSub = widget.bleService.onConnection.listen((connection) {
       if (_mode == _LobbyMode.hosting) {
+        _endSearch(connected: true);
         widget.onConnected(connection, true);
       }
     });
@@ -80,8 +87,28 @@ class _LobbyScreenState extends State<LobbyScreen>
     });
   }
 
+  void _beginSearch() {
+    _mostFound = 0;
+    _searching
+      ..reset()
+      ..start();
+  }
+
+  /// Reports how looking for an opponent went. No names, only numbers.
+  void _endSearch({required bool connected}) {
+    if (!_searching.isRunning) return;
+    _searching.stop();
+    Usage.log('nearby_search', {
+      'role': _mode == _LobbyMode.hosting ? 'host' : 'guest',
+      'connected': connected ? 1 : 0,
+      'seconds': _searching.elapsed.inSeconds,
+      'found': _mostFound,
+    });
+  }
+
   @override
   void dispose() {
+    _endSearch(connected: false);
     _pulseController.dispose();
     _deviceFoundSub?.cancel();
     _deviceLostSub?.cancel();
@@ -101,6 +128,7 @@ class _LobbyScreenState extends State<LobbyScreen>
       _mode = _LobbyMode.hosting;
       _errorMessage = null;
     });
+    _beginSearch();
     try {
       await widget.bleService.stopScanning().catchError((_) {});
       await widget.bleService.startHosting(
@@ -108,6 +136,7 @@ class _LobbyScreenState extends State<LobbyScreen>
         playerName: widget.playerName,
       );
     } catch (e) {
+      _failed('start');
       setState(() {
         _errorMessage = e.toString();
         _mode = _LobbyMode.choosing;
@@ -121,10 +150,12 @@ class _LobbyScreenState extends State<LobbyScreen>
       _discoveredDevices.clear();
       _errorMessage = null;
     });
+    _beginSearch();
     try {
       await widget.bleService.stopHosting().catchError((_) {});
       await widget.bleService.startScanning(gameType: widget.gameType);
     } catch (e) {
+      _failed('start');
       setState(() {
         _errorMessage = e.toString();
         _mode = _LobbyMode.choosing;
@@ -142,8 +173,10 @@ class _LobbyScreenState extends State<LobbyScreen>
         device,
         playerName: widget.playerName,
       );
+      _endSearch(connected: true);
       widget.onConnected(connection, false);
     } catch (e) {
+      Usage.log('nearby_failed', {'step': 'connect'});
       setState(() {
         _errorMessage = e.toString();
         _isConnecting = false;
@@ -151,7 +184,13 @@ class _LobbyScreenState extends State<LobbyScreen>
     }
   }
 
+  void _failed(String step) {
+    _searching.stop();
+    Usage.log('nearby_failed', {'step': step});
+  }
+
   void _goBack() {
+    _endSearch(connected: false);
     widget.bleService.stopScanning().catchError((_) {});
     widget.bleService.stopHosting().catchError((_) {});
     setState(() {

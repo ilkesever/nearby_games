@@ -39,6 +39,7 @@ class _LocalGameScreenState extends State<LocalGameScreen> {
   }
 
   void _resetGame() {
+    Usage.gameStarted('local');
     setState(() {
       _state = _engine.initialState;
       _lastMove = null;

@@ -141,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                settings: GameRouteObserver.settings,
+                settings: GameRouteObserver.nearby,
                 builder: (_) => CheckersGameScreen(
                   bleService: _bleService,
                   connection: connection,
@@ -220,6 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   _navigateToLobby();
                                 } else {
                                   final ready = await _ensureBleReady();
+                                  if (!ready) Usage.log('nearby_unavailable');
                                   if (ready && mounted) {
                                     _navigateToLobby();
                                   }
@@ -304,6 +305,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: Colors.brown[700],
                     ),
                     FollowLink(color: Colors.brown[700]),
+                    UsageLink(color: Colors.brown[700]),
                   ],
                 ),
               ],

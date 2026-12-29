@@ -64,6 +64,9 @@ public class NearbyBlePlugin: NSObject, FlutterPlugin {
     private var pendingHostingResult: FlutterResult? = nil
     private var pendingAdvertisementData: [String: Any]? = nil
 
+    // Permission requests waiting for CoreBluetooth to report its real state.
+    private var pendingPermissionResults: [FlutterResult] = []
+
     // Message chunking/reassembly
     /// Magic byte prefix for chunked messages (0xAA is not valid UTF-8 start for JSON).
     private static let chunkMagic: UInt8 = 0xAA
@@ -141,7 +144,23 @@ public class NearbyBlePlugin: NSObject, FlutterPlugin {
     private func requestPermissions(result: @escaping FlutterResult) {
         // iOS handles BLE permissions through Info.plist and system prompts.
         // CoreBluetooth triggers the prompt automatically on first use.
-        // We just check the current state.
+        // Right after initialize the state is still unknown, and stays so until
+        // the player answers the prompt: centralManagerDidUpdateState replies then.
+        guard let central = centralManager, !isSettled(central) else {
+            replyToPermissionRequest(result)
+            return
+        }
+        pendingPermissionResults.append(result)
+    }
+
+    private func isSettled(_ central: CBCentralManager) -> Bool {
+        // A device without Bluetooth, like the simulator, never asks.
+        if central.state == .unsupported { return true }
+        return CBCentralManager.authorization != .notDetermined
+            && central.state != .unknown && central.state != .resetting
+    }
+
+    private func replyToPermissionRequest(_ result: FlutterResult) {
         let state = centralManager?.state ?? .unknown
         switch state {
         case .poweredOn:
@@ -457,6 +476,10 @@ extension NearbyBlePlugin: CBCentralManagerDelegate {
             "event": "bleStateChanged",
             "available": available
         ])
+        guard isSettled(central) else { return }
+        let waiting = pendingPermissionResults
+        pendingPermissionResults.removeAll()
+        waiting.forEach(replyToPermissionRequest)
     }
 
     public func centralManager(_ central: CBCentralManager,

@@ -27,6 +27,12 @@ require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelpe
 
 flutter_ios_podfile_setup
 
+# No advertising identifier: we only count how the app is used.
+$FirebaseAnalyticsWithoutAdIdSupport = true
+
+# Newest Firebase SDK on CocoaPods; the plugins ask for one that is only a Swift package.
+$FirebaseSDKVersion = '12.19.0'
+
 target 'Runner' do
   use_frameworks!
 
